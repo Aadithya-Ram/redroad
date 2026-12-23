@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img"><title>Deployment layout: four warning lights then eight sensor posts</title>
+<rect width="1280" height="400" rx="14" fill="#0d1117"/>
+<text x="48" y="56" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">One black spot, one direction</text>
+<text x="48" y="86" font-size="18" font-weight="400" fill="#9da7b3" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Posts about 75 m apart. Not to scale.</text>
+<rect x="48" y="184" width="1184" height="86" fill="#2a2f37"/><rect x="48" y="188" width="1184" height="3" fill="#d0d7de"/><rect x="48" y="263" width="1184" height="3" fill="#d0d7de"/><line x1="48" y1="227" x2="1232" y2="227" stroke="#d0d7de" stroke-width="3" stroke-dasharray="28 20"/>
+<path d="M60 246 h46 m-14 -9 l14 9 l-14 9" fill="none" stroke="#9da7b3" stroke-width="3"/>
+<rect x="93" y="146" width="6" height="38" fill="#aab4bf"/>
+<circle cx="96" cy="138" r="11" fill="#ff4d4d"/>
+<rect x="192" y="146" width="6" height="38" fill="#aab4bf"/>
+<circle cx="195" cy="138" r="11" fill="#ff4d4d"/>
+<rect x="291" y="146" width="6" height="38" fill="#aab4bf"/>
+<circle cx="294" cy="138" r="11" fill="#ff4d4d"/>
+<rect x="390" y="146" width="6" height="38" fill="#aab4bf"/>
+<circle cx="393" cy="138" r="11" fill="#ff4d4d"/>
+<rect x="489" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M492 192 L584 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="482" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="588" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M591 192 L683 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="581" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="687" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M690 192 L782 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="680" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="786" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M789 192 L881 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="779" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="885" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M888 192 L980 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="878" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="984" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M987 192 L1079 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="977" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="1083" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M1086 192 L1178 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="1076" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<rect x="1182" y="146" width="6" height="38" fill="#aab4bf"/>
+<path d="M1185 192 L1232 206 V250 Z" fill="#58a6ff" opacity=".2"/>
+<rect x="1175" y="128" width="20" height="20" rx="4" fill="#58a6ff"/>
+<path d="M85 292 v12 H404 v-12" fill="none" stroke="#ff7b72" stroke-width="2.5"/>
+<text x="244" y="332" font-size="19" font-weight="600" fill="#ff7b72" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">300 m warning zone</text>
+<text x="244" y="358" font-size="17" font-weight="400" fill="#9da7b3" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">4 light-only posts</text>
+<path d="M480 292 v12 H1200 v-12" fill="none" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="840" y="332" font-size="19" font-weight="600" fill="#58a6ff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">500 m black spot</text>
+<text x="840" y="358" font-size="17" font-weight="400" fill="#9da7b3" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">8 posts, each with a radar and a light</text>
+</svg>

@@ -59,3 +59,19 @@ Stop a toy truck between two sensors and the strip behind it turns red. Each lan
 | **Total** | | **about 2,300** |
 
 The table uses infrared sensors because radar is not suited to a 2 m road. We plan to test a real radar module separately at a roadside.
+
+## On a real highway
+
+<p align="center"><img src="assets/deployment.svg" alt="Four warning lights over 300 metres, then eight radar posts over a 500 metre black spot" width="100%"></p>
+
+| Part | Radar post (₹) | Light-only post (₹) |
+|---|---|---|
+| 24 GHz radar (HLK-LD2451) [[3]](#sources) | 876 | - |
+| Controller with radio | 350 | 250 |
+| Red and amber LED | 250 | 250 |
+| Solar panel | 700 | 350 |
+| Battery | 1,100 | 350 |
+| Charger, waterproof box, mount and wiring | 1,300 | 800 |
+| **Total** | **about 4,600** | **2,000** |
+
+One 500 m black spot, in one direction, needs 8 radar posts and 4 light-only posts: **about ₹45,000 in parts**. Apart from the radar price, these are our estimates. They leave out poles, labour, approvals and maintenance.
