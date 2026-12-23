@@ -96,3 +96,14 @@ Radar is already used to find stopped vehicles on UK motorways. One reported tes
 - [ ] Build the live 3D simulation
 - [ ] Publish results, including misses and false alarms
 - [ ] Two-minute demo video
+
+## Sources
+
+1. [Deccan Herald: rear-end crashes top India's road accident chart in 2025](https://www.deccanherald.com/india/rear-end-crashes-top-indias-road-accident-chart-in-2025-claim-over-44000-lives-4251991), reporting Ministry of Road Transport data
+2. [Verdictum: Supreme Court asks NHAI about tracking parked vehicles on highways](https://www.verdictum.in/amp/supreme-court/nhai-electronic-surveillance-track-parked-vehicles-on-highways-1623457)
+3. [Hubtronics: HLK-LD2451 radar listing and price](https://hubtronics.in/hlk-ld2451-24ghz-radar-module)
+4. [Highways Magazine: UK stopped vehicle detection results](https://www.highwaysmagazine.co.uk/Stopped-vehicle-detection-hits-target-but-85-of-testing-data-unusable-/13656)
+
+---
+
+<p align="center">Made for the <a href="https://unstop.com/hackathons/road-safety-innovation-challenge-and-hackathon-2027-iit-madras-1849206">IIT Madras CoERS Road Safety Hackathon 2027</a></p>
