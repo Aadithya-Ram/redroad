@@ -75,3 +75,24 @@ The table uses infrared sensors because radar is not suited to a 2 m road. We pl
 | **Total** | **about 4,600** | **2,000** |
 
 One 500 m black spot, in one direction, needs 8 radar posts and 4 light-only posts: **about ₹45,000 in parts**. Apart from the radar price, these are our estimates. They leave out poles, labour, approvals and maintenance.
+
+## What we still have to prove
+
+We would rather list these ourselves:
+
+- **Motorbikes are the hardest case.** They reflect less radar, and a truck beside one can hide it. The radar's datasheet gives no range for bikes, so we have to measure it.
+- **Exits and roadside stops** can look like a missing vehicle. They need their own post.
+- **False alarms matter.** If the lights are wrong too often, drivers will ignore them.
+- **Permissions.** Red roadside lights and the radar both need official approval.
+
+Radar is already used to find stopped vehicles on UK motorways. One reported test found 89% of them with 6% false alerts, although most of the test alerts could not be verified. [[4]](#sources)
+
+## Roadmap
+
+- [x] Idea and system design
+- [x] Hardware demo design and parts list
+- [ ] Build the tabletop demo
+- [ ] Test the radar at a roadside with cars, trucks and bikes
+- [ ] Build the live 3D simulation
+- [ ] Publish results, including misses and false alarms
+- [ ] Two-minute demo video
