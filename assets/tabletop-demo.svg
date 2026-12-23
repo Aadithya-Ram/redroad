@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 700" width="1280" height="700" role="img"><title>Planned tabletop demo layout and electronics</title>
+<rect width="1280" height="700" rx="14" fill="#f6f8fa"/>
+<text x="48" y="56" font-size="26" font-weight="600" fill="#1f2328" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Tabletop demo, seen from above</text>
+<text x="48" y="86" font-size="18" font-weight="400" fill="#57606a" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">2 m road, 8 sensor points per lane, 25 cm apart</text>
+<rect x="48" y="112" width="1184" height="270" rx="8" fill="#7fae5b"/><rect x="48" y="160" width="1184" height="160" fill="#3a3f47"/>
+<rect x="48" y="165" width="1184" height="4" fill="#fff"/><rect x="48" y="311" width="1184" height="4" fill="#fff"/><line x1="48" y1="240" x2="1232" y2="240" stroke="#fff" stroke-width="4" stroke-dasharray="30 22"/>
+<rect x="48" y="336" width="684" height="20" fill="#e5383b"/><rect x="732" y="336" width="500" height="20" fill="#24292f"/>
+<rect x="58" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="82" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="106" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="130" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="154" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="178" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="202" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="226" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="250" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="274" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="298" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="322" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="346" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="370" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="394" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="418" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="442" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="466" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="490" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="514" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="538" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="562" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="586" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="610" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="634" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="658" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="682" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="706" y="342" width="9" height="8" rx="1" fill="#ffd7d7"/>
+<rect x="730" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="754" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="778" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="802" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="826" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="850" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="874" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="898" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="922" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="946" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="970" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="994" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1018" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1042" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1066" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1090" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1114" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1138" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1162" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1186" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="1210" y="342" width="9" height="8" rx="1" fill="#6e7781"/>
+<rect x="124" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="128" cy="130" r="10" fill="#e5383b"/>
+<circle cx="128" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="128" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="270" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="274" cy="130" r="10" fill="#e5383b"/>
+<circle cx="274" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="274" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="416" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="420" cy="130" r="10" fill="#e5383b"/>
+<circle cx="420" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="420" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="562" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="566" cy="130" r="10" fill="#e5383b"/>
+<circle cx="566" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="566" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="708" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="712" cy="130" r="10" fill="#e5383b"/>
+<circle cx="712" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="712" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="854" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="858" cy="130" r="10" fill="#8c959f"/>
+<circle cx="858" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="858" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="1000" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="1004" cy="130" r="10" fill="#8c959f"/>
+<circle cx="1004" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="1004" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="1146" y="130" width="8" height="30" fill="#f6f8fa" stroke="#57606a"/><circle cx="1150" cy="130" r="10" fill="#8c959f"/>
+<circle cx="1150" cy="204" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<circle cx="1150" cy="278" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<rect x="738" y="182" width="66" height="44" rx="3" fill="#b9771f" stroke="#3d2606" stroke-width="2"/><rect x="805" y="186" width="24" height="36" rx="3" fill="#f0b85a" stroke="#3d2606" stroke-width="2"/>
+<text x="771" y="210" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Truck</text>
+<rect x="296" y="187" width="76" height="34" rx="9" fill="#3d8bfd" stroke="#0a3069" stroke-width="2"/>
+<text x="334" y="210" font-size="16" font-weight="600" fill="#ffffff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Car</text>
+<rect x="452" y="274" width="44" height="8" rx="4" fill="#ffb020"/><circle cx="474" cy="278" r="8" fill="#fff1d0"/>
+<text x="474" y="304" font-size="15" font-weight="400" fill="#ffffff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Bike</text>
+<path d="M1164 240 h44 m-14 -10 l14 10 l-14 10" fill="none" stroke="#ffb020" stroke-width="4"/>
+<text x="190" y="416" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">LED strip turns red behind the stopped truck</text>
+<text x="748" y="416" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Road ahead stays off</text>
+<path d="M130 358 V462" stroke="#cf222e" stroke-width="4" fill="none"/><path d="M640 358 V462" stroke="#1a7f37" stroke-width="4" fill="none"/><path d="M1090 383 V462 M1100 383 V462 M1110 383 V462 M1120 383 V462" stroke="#0969da" stroke-width="3" fill="none"/>
+<path d="M290 512 H520" stroke="#cf222e" stroke-width="4"/><path d="M760 512 H960" stroke="#0969da" stroke-width="4"/>
+<rect x="48" y="462" width="242" height="104" rx="6" fill="#d0d7de" stroke="#57606a" stroke-width="2"/>
+<text x="169" y="508" font-size="20" font-weight="600" fill="#1f2328" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Power supply</text>
+<text x="169" y="536" font-size="17" font-weight="400" fill="#424a53" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">5 V, 4 A</text>
+<rect x="520" y="462" width="240" height="104" rx="6" fill="#0f5132" stroke="#052e1a" stroke-width="2"/><g stroke="#f0c75e" stroke-width="6" stroke-dasharray="6 9"><line x1="534" y1="471" x2="746" y2="471"/><line x1="534" y1="557" x2="746" y2="557"/></g>
+<text x="640" y="512" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">ESP32 board</text>
+<text x="640" y="538" font-size="16" font-weight="400" fill="#b7e4c7" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Runs the detection logic</text>
+<rect x="960" y="462" width="272" height="104" rx="6" fill="#0a3069" stroke="#051d40" stroke-width="2"/>
+<text x="1096" y="508" font-size="20" font-weight="600" fill="#ffffff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">MCP23017 chip</text>
+<text x="1096" y="536" font-size="17" font-weight="400" fill="#b6e3ff" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif">Reads all 16 sensors</text>
+<rect x="48" y="614" width="34" height="5" fill="#cf222e"/>
+<text x="92" y="622" font-size="17" font-weight="400" fill="#424a53" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Power</text>
+<rect x="190" y="614" width="34" height="5" fill="#1a7f37"/>
+<text x="234" y="622" font-size="17" font-weight="400" fill="#424a53" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Light control</text>
+<rect x="380" y="614" width="34" height="5" fill="#0969da"/>
+<text x="424" y="622" font-size="17" font-weight="400" fill="#424a53" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Sensor signals</text>
+<circle cx="585" cy="616" r="8" fill="#0d1117" stroke="#79c0ff" stroke-width="3"/>
+<text x="603" y="622" font-size="17" font-weight="400" fill="#424a53" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Infrared sensor in the road, facing up</text>
+<text x="48" y="664" font-size="17" font-weight="400" fill="#57606a" text-anchor="start" font-family="Segoe UI, Helvetica, Arial, sans-serif">Planned layout. The tabletop uses infrared sensors; the real roadside posts would use radar.</text>
+</svg>
