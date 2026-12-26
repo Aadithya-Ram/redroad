@@ -1,6 +1,6 @@
-# Next step: a tabletop hardware demo
+# Tabletop hardware model
 
-This is designed but not built. The working part of RedRoad today is the [simulation](../README.md#try-it).
+**In progress.** Abhishek Bharati is working on this model. We will show it live in the offline round. The part that works today is the [simulation](../README.md#try-it-in-10-seconds).
 
 <p align="center"><img src="../assets/tabletop-demo.svg" alt="Top view of the tabletop road with sensors, LED strip, ESP32 board, sensor chip and power supply" width="100%"></p>
 
