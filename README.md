@@ -1,14 +1,33 @@
 <p align="center"><img src="assets/banner.svg" alt="RedRoad: roadside lights glow red behind a truck stopped at night" width="100%"></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/status-design_stage-orange" alt="Status: design stage">
+<img src="https://img.shields.io/badge/status-working_simulation-brightgreen" alt="Status: working simulation">
 <img src="https://img.shields.io/badge/theme-road_infrastructure-blue" alt="Theme: road infrastructure">
 <img src="https://img.shields.io/badge/hackathon-IIT_Madras_CoERS_2027-red" alt="IIT Madras CoERS Road Safety Hackathon 2027">
 </p>
 
-RedRoad is a row of solar-powered roadside posts for dangerous stretches of highway. The posts sense passing vehicles and talk to each other. When a vehicle stops on the road at night, the posts behind it light up red, so drivers slow down **before they can see it**.
+RedRoad is a row of solar-powered roadside posts for dangerous stretches of highway. The posts sense passing vehicles with radar and talk to each other. When a vehicle stops on the road at night, the posts behind it light up red, so drivers slow down **before they can see it**.
 
-> **Where we are:** this is our first version. It covers the idea and the design. The hardware demo and the software simulation are not built yet.
+This repository has a live 3D simulation of the full system: the traffic, the weather, the radar, the detection and the lights.
+
+<p align="center"><img src="assets/sim-panel.jpg" alt="The simulation: a truck has stopped at night and the posts behind it are red" width="100%"></p>
+
+## Try it
+
+1. Download the repository (green **Code** button, then **Download ZIP**) and unzip it.
+2. Open `simulation/index.html` in Chrome or Edge on a computer. There is nothing to install.
+3. Press **Play the demo**. It takes about 1 minute 45 seconds.
+
+| You can | How |
+|---|---|
+| Stop any vehicle | Click it on the road. Click it again to send it off |
+| Change the weather | Clear, rain, storm, fog, fog + storm, daytime |
+| Compare | **Side by side** shows the same traffic with and without RedRoad |
+| Feel the difference | **Drive it yourself**: one drive without RedRoad, one with it |
+| Try to beat it | Hide a stopping bike behind a truck, or break a post |
+| Check the numbers | **Test 40 nights** runs the current weather many times |
+
+Press **H** to hide the panels.
 
 ## The problem
 
@@ -30,35 +49,61 @@ Two separate checks look for a stopped vehicle:
 | **Seen stopping** | The radar watches a vehicle slow down to a stop | Red |
 | **Went missing** | A vehicle passed one post but not the next two | Amber, then red if a third post misses it too |
 
-The lights clear once traffic drives through that spot normally again. If a post stops working, its neighbours notice, report it and show amber.
+The lights clear when the vehicle drives off, when traffic drives through that exact spot again, or when the breakdown crew presses reset. If a post stops working, its neighbours notice and report it.
 
 **Why radar?** It works in the dark and in fog, and it does not record faces or number plates.
 
-## What we are building
+| Same traffic, with and without RedRoad | A hidden bike, found because it never arrived |
+|---|---|
+| <img src="assets/sim-side-by-side.jpg" alt="Split screen: posts are red on the left, a crash on the right"> | <img src="assets/sim-missing.jpg" alt="Posts are red behind a stopped bike"> |
+| **Storm** | **Fog** |
+| <img src="assets/sim-storm.jpg" alt="A red post in heavy rain"> | <img src="assets/sim-fog.jpg" alt="A red post seen through fog from the driver's seat"> |
 
-| | Hardware demo | Software simulation |
-|---|---|---|
-| **What it is** | A 2 m model road with real sensors and lights | A realistic, live 3D highway at night |
-| **What it shows** | The detection logic working on real electronics | The system at full scale, with traffic, fog and rain |
-| **Status** | Designed, not built | Planned, tool not chosen yet |
+## Results in our simulation
 
-### Hardware demo
+We ran 100 random nights for each case. Every night ran twice with the same traffic, once without RedRoad and once with it. We assumed that 70% of drivers obey the lights.
 
-<p align="center"><img src="assets/tabletop-demo.svg" alt="Top view of the tabletop road with sensors, LED strip, ESP32 board, sensor chip and power supply" width="100%"></p>
+| What stopped | Found | Typical time to red | Crashes without | Crashes with |
+|---|---|---|---|---|
+| Truck, clear night | 100 of 100 | 0.4 s | 35 | 10 |
+| Truck, rain | 100 of 100 | 0.4 s | 108 | 41 |
+| Truck, storm | 99 of 99 | 0.4 s | 191 | 83 |
+| Truck, fog | 100 of 100 | 0.4 s | 110 | 46 |
+| Car | 99 of 100 | 0.4 s | 50 | 15 |
+| Motorbike | 99 of 100 | 11.6 s | 32 | 15 |
+| Motorbike hidden beside a truck | 84 of 99 | 30.9 s | 66 | 40 |
 
-Stop a toy truck between two sensors and the strip behind it turns red. Each lane has its own sensors, so two vehicles side by side cannot hide each other.
+All 16 cases are in [RESULTS.md](simulation/RESULTS.md).
 
-| Part | Quantity | Approx. cost (₹) |
-|---|---|---|
-| ESP32 board | 1 | 450 |
-| TCRT5000 infrared sensor | 16 | 500 |
-| MCP23017 chip, for extra inputs | 1 | 120 |
-| WS2812B LED strip, 60 LEDs per metre | 2 m | 600 |
-| 5 V 4 A power supply | 1 | 350 |
-| Foam board, wires and small parts | - | 280 |
-| **Total** | | **about 2,300** |
+**Where it falls short:**
 
-The table uses infrared sensors because radar is not suited to a 2 m road. We plan to test a real radar module separately at a roadside.
+- **Hidden bikes.** It missed 15 of 99, and finding one usually takes about 30 seconds.
+- **False alarms.** With nothing stopped, the posts turned red about once every 45 minutes in normal traffic and once every 30 minutes in busy traffic. That is too often for a real road.
+- **Broken posts.** With one post dead, false alarms rose to 20 in 3 hours.
+- **Vehicles on the shoulder.** RedRoad made no real difference: 2 crashes without it, 3 with it.
+- **Not every crash is prevented.** Some drivers ignore the lights, and rain makes stopping harder.
+
+### How we kept it fair
+
+- The detection code gets only noisy radar readings. It never sees where the vehicles really are.
+- We tuned the system on one set of nights and took these results from a different set.
+- **Play the demo** uses one fixed night, picked because it shows every feature. Use the table above for typical results.
+
+### What we assumed
+
+These numbers are estimates, and they affect the crash counts:
+
+- Drivers can see an unlit truck from 62 m on a clear night, 38 m in a storm and 34 m in fog. They can see a red post from 330 m, 198 m and 125 m.
+- The radar sees trucks from 100 m, cars from 90 m and bikes from 45 m. Heavy rain cuts this by 17%. We found no published figure for bikes.
+- Drivers who obey slow down to 40 km/h.
+
+Traffic on the far side of the road is only scenery. In the views from above, we thinned the fog so you can follow what happens.
+
+To run the tests again, install [Node.js](https://nodejs.org) and run:
+
+```
+node simulation/run-tests.js 100 100000
+```
 
 ## On a real highway
 
@@ -76,26 +121,26 @@ The table uses infrared sensors because radar is not suited to a 2 m road. We pl
 
 One 500 m black spot, in one direction, needs 8 radar posts and 4 light-only posts: **about ₹45,000 in parts**. Apart from the radar price, these are our estimates. They leave out poles, labour, approvals and maintenance.
 
-## What we still have to prove
+## What comes next
 
-We would rather list these ourselves:
-
-- **Motorbikes are the hardest case.** They reflect less radar, and a truck beside one can hide it. The radar's datasheet gives no range for bikes, so we have to measure it.
-- **Exits and roadside stops** can look like a missing vehicle. They need their own post.
-- **False alarms matter.** If the lights are wrong too often, drivers will ignore them.
-- **Permissions.** Red roadside lights and the radar both need official approval.
+- **Measure a real radar** at a roadside, starting with motorbikes.
+- **Cut false alarms**, especially when a post is broken.
+- **Handle exits and roadside stops.** A vehicle that turns off can look like a missing one, so exits need their own post. The simulated road has no exits.
+- **Get permission.** Red roadside lights and the radar both need official approval.
+- **Build the hardware.** The first step is a [tabletop demo](docs/hardware-demo.md), which is designed but not built.
 
 Radar is already used to find stopped vehicles on UK motorways. One reported test found 89% of them with 6% false alerts, although most of the test alerts could not be verified. [[4]](#sources)
 
-## Roadmap
+## What is in the repository
 
-- [x] Idea and system design
-- [x] Hardware demo design and parts list
-- [ ] Build the tabletop demo
-- [ ] Test the radar at a roadside with cars, trucks and bikes
-- [ ] Build the live 3D simulation
-- [ ] Publish results, including misses and false alarms
-- [ ] Two-minute demo video
+| File | What it does |
+|---|---|
+| [`simulation/engine.js`](simulation/engine.js) | Traffic, radar and detection |
+| [`simulation/scene.js`](simulation/scene.js) | The 3D highway, weather and lights |
+| [`simulation/app.js`](simulation/app.js) | Buttons, cameras, the demo and the driving challenge |
+| [`simulation/run-tests.js`](simulation/run-tests.js) | Runs every case and writes the results |
+
+The 3D graphics use [three.js](https://threejs.org) (MIT licence), included in `simulation/lib`.
 
 ## Sources
 
