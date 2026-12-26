@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedRoad live simulation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Live 3D highway. Click a vehicle to break it down."></canvas>
+<div id="tags"></div>
+<div id="splitLabels" hidden><span>With RedRoad</span><span>Without RedRoad</span></div>
+
+<header id="status" aria-live="polite"><i></i><div><b id="statusMain">Road clear</b><span id="statusSub">Eight radars are watching the traffic</span></div></header>
+
+<aside id="left" class="panel">
+  <h1>Red<em>Road</em></h1>
+  <div class="row two"><button id="play" class="main">Play the demo</button><button id="driveBtn" class="main alt">Drive it yourself</button></div>
+
+  <h2>Weather</h2>
+  <div class="cards" id="weather">
+    <button data-rain="0" data-fog="0" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>Clear</button>
+    <button data-rain="1" data-fog="0"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .4-8A5.5 5.5 0 0 1 18 8.600a3.300 3.300 0 0 1-.6 6.400M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg>Rain</button>
+    <button data-rain="2" data-fog="0"><svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 .4-8A5.500 5.500 0 0 1 18 7.600a3.300 3.300 0 0 1-.6 6.400M13 12l-3 5h4l-3 5"/></svg>Storm</button>
+    <button data-rain="0" data-fog="1"><svg viewBox="0 0 24 24"><path d="M4 8h12M7 12h13M4 16h10M17 16h3M8 20h9"/></svg>Fog</button>
+    <button data-rain="2" data-fog="1"><svg viewBox="0 0 24 24"><path d="M7 11a4 4 0 0 1 .4-8A5.500 5.500 0 0 1 18 4.600a3.300 3.300 0 0 1-.6 6.400M4 15h12M8 19h12"/></svg>Fog + storm</button>
+    <button id="dayBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>Daytime</button>
+  </div>
+
+  <h2>Break down a vehicle</h2>
+  <p class="hint">Click any vehicle on the road, or pick one:</p>
+  <div class="row four" id="stops"><button data-kind="truck">Truck</button><button data-kind="car">Car</button><button data-kind="bike">Bike</button><button data-kind="bus">Bus</button></div>
+  <div class="seg" id="where" role="group" aria-label="Where it stops"><button data-where="lane" aria-pressed="true">Slow lane</button><button data-where="fast">Fast lane</button><button data-where="shoulder">Shoulder</button></div>
+  <button id="clear" class="wide">Clear the road</button>
+
+  <h2>Try to beat it</h2>
+  <button id="hidden" class="wide">Hide a stopping bike behind a truck</button>
+  <button id="kill" class="wide">Break a post</button>
+  <div class="field"><span>Traffic</span><div class="seg" id="flow"><button data-flow="350">Light</button><button data-flow="800" aria-pressed="true">Normal</button><button data-flow="1300">Busy</button></div></div>
+  <div class="field"><label for="obey">Drivers who obey the lights</label><output id="obeyOut">70%</output><input id="obey" type="range" min="0" max="100" step="10" value="70"></div>
+</aside>
+
+<aside id="right" class="panel">
+  <h2>Same traffic, two roads</h2>
+  <div class="score"><div><b id="cWith">0</b><span>crashes with RedRoad</span></div><div><b id="cWithout">0</b><span>crashes without</span></div></div>
+  <button id="nights" class="wide">Test 40 nights in this weather</button>
+  <p id="nightsOut" class="hint" aria-live="polite"></p>
+  <h2>How far it can be seen</h2>
+  <div class="bars" id="bars">
+    <div><span>Dark stopped truck</span><b id="bDark"></b><i><u class="d"></u></i></div>
+    <div><span>Red post</span><b id="bRed"></b><i><u class="r"></u></i></div>
+    <div><span>Radar sees a truck</span><b id="bRad"></b><i><u class="b"></u></i></div>
+  </div>
+  <h2>What the posts are saying</h2>
+  <ol id="log"></ol>
+</aside>
+
+<nav id="views" class="panel" role="group" aria-label="Camera"><button data-view="sky" aria-pressed="true">From above</button><button data-view="road">Roadside</button><button data-view="driver">Driver's seat</button><button data-view="split">Side by side</button><button id="sense" aria-pressed="true">Show radar</button></nav>
+
+<footer id="strip"><div id="posts"></div></footer>
+<div id="caption" hidden></div>
+<div id="hud" hidden><b id="speed">80</b><span>km/h</span><p id="hudHint"></p></div>
+<div id="card" hidden></div>
+<div id="error" hidden></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="engine.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
