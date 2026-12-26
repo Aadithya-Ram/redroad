@@ -85,3 +85,8 @@ body.drive .panel,body.drive #views,body.drive #strip,body.drive #status{display
 @media (max-width:820px){#left{width:auto;right:14px;top:auto;bottom:14px;max-height:46vh}#views,#strip{display:none}#status{left:14px;max-width:none;min-width:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#splitLabels span{display:grid;gap:2px}#splitLabels b{font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}#sWith{color:var(--ok)}#sWithout{color:var(--red)}
+#nightsHow{margin-top:7px}.bars .f{background:#fff1d6}
+#nightsGrid{font-size:13px;color:var(--dim);display:grid;gap:4px;margin:0 0 8px}#nightsGrid[hidden]{display:none}
+#nightsGrid div{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin-bottom:4px}
+#nightsGrid i{aspect-ratio:1;border-radius:2px;background:var(--key)}#nightsGrid i.ok{background:var(--ok);opacity:.55}#nightsGrid i.bad{background:var(--red)}

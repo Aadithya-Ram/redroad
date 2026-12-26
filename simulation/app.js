@@ -7,7 +7,7 @@
   const cam = hw.camera, V3 = THREE.Vector3;
 
   const env = { rain: 0, fog: false, night: true }, opt = { flow: 800, obey: 0.7, where: 'lane', view: 'sky', sensing: true };
-  let A, B, seed = 7, acc = 0, mode = 'free', focus = 640, rideId = null, crashSeen = [0, 0], tags = [], hover = null, deadPost = null;
+  let A, B, seed = 7, acc = 0, mode = 'free', focus = 640, rideId = null, crashSeen = [0, 0], tags = [], hover = null, deadPost = null, run40 = 0;
 
   function fresh(warm = 55) {
     hw.clearSlot(0); hw.clearSlot(1); const o = { seed, env, flow: opt.flow, obey: opt.obey };
@@ -18,7 +18,7 @@
 
   /* ---------- actions ---------- */
   const press = (box, btn) => box.querySelectorAll('button').forEach(b => { if (b.id !== 'dayBtn' && b.id !== 'sense') b.setAttribute('aria-pressed', b === btn); });
-  function setWeather(rain, fog) { env.rain = +rain; env.fog = !!+fog; press($('weather'), document.querySelector(`#weather [data-rain="${env.rain}"][data-fog="${env.fog ? 1 : 0}"]`)); bars(); $('nightsOut').textContent = ''; }
+  function setWeather(rain, fog) { env.rain = +rain; env.fog = !!+fog; press($('weather'), document.querySelector(`#weather [data-rain="${env.rain}"][data-fog="${env.fog ? 1 : 0}"]`)); bars(); $('nightsOut').textContent = ''; $('nightsGrid').hidden = true; run40++; }
   function setNight(n) { env.night = n; $('dayBtn').setAttribute('aria-pressed', !n); bars(); }
   function setView(v) { opt.view = v; press($('views'), document.querySelector(`#views [data-view="${v}"]`)); rideId = null; camT = 0; if (v !== 'driver') { cam.fov = 50; cam.updateProjectionMatrix(); } if (v === 'sky') placeSky(true); $('splitLabels').hidden = v !== 'split'; }
   function setFlow(f) { opt.flow = +f; both(w => { w.flow = opt.flow; w.nextSpawn = Math.min(w.nextSpawn, w.t + 2); }); press($('flow'), document.querySelector(`#flow [data-flow="${f}"]`)); }
@@ -58,7 +58,7 @@
   /* ---------- words on screen ---------- */
   function bars() {
     const s = sight(env), rad = Math.round(KINDS.truck.range * [1, 0.96, 0.83][env.rain]), set = (id, v) => { $(id).textContent = Math.round(v) + ' m'; $(id).parentNode.querySelector('u').style.transform = `scaleX(${Math.min(1, v / 340)})`; };
-    set('bDark', s.dark); set('bRed', s.red); set('bRad', rad);
+    set('bDark', s.dark); set('bFlood', s.flood); set('bRed', s.red); set('bRad', rad);
   }
   let lastLog = '', lastStatus = '';
   function words() {
@@ -66,11 +66,11 @@
     let s = 'ok', m = 'Road clear', t = 'Eight radars are watching the traffic';
     if (red.length) { s = 'red'; m = `Stopped vehicle found. ${lit} posts are red`; t = inc && inc.red !== null ? `Lights turned red ${inc.red < 1 ? 'within 1 second' : Math.round(inc.red) + ' seconds after'} ${inc.red < 1 ? 'of it stopping' : 'it stopped'}` : 'Drivers behind are being warned'; }
     else if (amb.length) { s = 'amber'; m = 'A vehicle has gone missing'; t = 'Two posts did not see it. Amber until a third confirms'; }
-    else if (going) { s = 'amber'; m = `${inc ? NAME[inc.kind] : 'A vehicle'} is breaking down`; t = 'No lights on. Drivers behind cannot see it yet'; }
+    else if (going) { s = 'amber'; m = `${inc ? NAME[inc.kind] : 'A vehicle'} is breaking down`; t = 'Its lights are very dim. Drivers behind can barely see it'; }
     else if (inc && inc.stopped) { s = 'amber'; m = `${NAME[inc.kind]} stopped, not found yet`; t = 'Waiting for the next posts to notice it never arrived'; }
     else if (deadPost !== null) { s = 'amber'; m = `Post ${deadPost + 1} is broken`; t = 'Its neighbours noticed and cover part of its stretch'; }
     if (s + m + t !== lastStatus) { lastStatus = s + m + t; $('status').dataset.s = s; $('statusMain').textContent = m; $('statusSub').textContent = t; }
-    $('cWith').textContent = A.stats.crashes; $('cWithout').textContent = B.stats.crashes;
+    $('cWith').textContent = A.stats.crashes; $('cWithout').textContent = B.stats.crashes; const say = n => n === 1 ? '1 crash' : n + ' crashes'; $('sWith').textContent = say(A.stats.crashes); $('sWithout').textContent = say(B.stats.crashes);
     const L = D.log.slice(-5).reverse(), key = L.map(l => l.t).join(); if (key !== lastLog) { lastLog = key; $('log').replaceChildren(...L.map(l => { const li = document.createElement('li'), i = document.createElement('i'), p = document.createElement('span'); i.className = l.level; p.textContent = l.text; li.append(i, p); return li; })); }
     [...$('posts').children].forEach((b, i) => { b.dataset.s = D.lights[i]; });
   }
@@ -79,8 +79,8 @@
   function drawTags(views) {
     const out = []; const put = (x, y, z, text, cls, k) => { const p = hw.project(x, y, z, k, views.length); if (p.ok && p.x > 20 + k * innerWidth / views.length && p.x < (k + 1) * innerWidth / views.length - 20 && p.y > 60 && p.y < innerHeight - 60) out.push([p, text, cls]); };
     views.forEach((v, k) => {
-      if (mode !== 'drive' && opt.view !== 'driver') for (const c of v.world.vehicles) if (c.state === 'broken' && c.id !== hw.riding && cam.position.distanceTo(new V3(c.x, 0, c.y)) < 260) put(c.x - c.len / 2, c.kind === 'truck' || c.kind === 'bus' ? 4.6 : 2.6, c.y, `${NAME[c.kind]}, stopped, no lights`, 'bad', k);
-      for (const e of v.world.events) if (v.world.t - e.t < 5 && !e.user) put(e.x, 3.4, e.y, `Crash at ${Math.round(e.speed)} km/h`, 'crash', k);
+      if (mode !== 'drive' && opt.view !== 'driver') for (const c of v.world.vehicles) if (c.state === 'broken' && c.id !== hw.riding && cam.position.distanceTo(new V3(c.x, 0, c.y)) < 260) put(c.x - c.len / 2, c.kind === 'truck' || c.kind === 'bus' ? 4.6 : 2.6, c.y, `${NAME[c.kind]}, stopped, very dim lights`, 'bad', k);
+      for (const e of v.world.events) if (v.world.t - e.t < 5 && !e.user) put(e.x - 6, 0.4, e.y, `Crash at ${Math.round(e.speed)} km/h`, 'crash', k);
     });
     if (hover && mode === 'free' && opt.view !== 'split') put(hover.sx, hover.kind === 'truck' || hover.kind === 'bus' ? 4.4 : 2.4, hover.sz, hover.state === 'broken' ? `Fix this ${NAME[hover.kind].toLowerCase()}` : `Break down this ${NAME[hover.kind].toLowerCase()}`, 'pick', 0);
     const box = $('tags'); while (box.children.length < out.length) box.append(document.createElement('span'));
@@ -103,35 +103,42 @@
   $('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sense') { opt.sensing = !opt.sensing; b.setAttribute('aria-pressed', opt.sensing); } else setView(b.dataset.view); };
   $('obey').oninput = e => { opt.obey = e.target.value / 100; $('obeyOut').textContent = e.target.value + '%'; both(w => { w.obey = opt.obey; }); };
   $('clear').onclick = clearRoad; $('hidden').onclick = () => both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); $('kill').onclick = () => killPost();
-  let testing = false;
+  // Test 40 nights: the same engine, run without graphics. One square per night, red if there was any crash.
   $('nights').onclick = () => {
-    if (testing) return; testing = true; const N = 40, e = { ...env }, o = { env: e, flow: opt.flow, obey: opt.obey, kind: 'truck', watch: 90 }; let i = 0, a = 0, b = 0, found = 0, n = 0;
-    const go = () => { const t = performance.now(); while (i < N && performance.now() - t < 12) { const s = 40000 + i * 17, x = night({ ...o, seed: s, redroad: true }), y = night({ ...o, seed: s, redroad: false }); a += x.crashes; b += y.crashes; if (x.happened) { n++; if (x.red !== null) found++; } i++; }
-      $('nightsOut').textContent = i < N ? `Night ${i} of ${N}: ${b} crashes without, ${a} with` : `A truck stopped on ${n} nights. Found on ${found}. Crashes: ${b} without RedRoad, ${a} with it.`; if (i < N) setTimeout(go, 30); else testing = false; }; go();
+    const id = ++run40, N = 40, o = { env: { ...env }, flow: opt.flow, obey: opt.obey, kind: 'truck', watch: 90 }; let i = 0, a = 0, b = 0, na = 0, nb = 0;
+    for (const g of ['gA', 'gB']) $(g).replaceChildren(...Array.from({ length: N }, () => document.createElement('i'))); $('nightsGrid').hidden = false;
+    const go = () => {
+      if (id !== run40) return; const t = performance.now();
+      while (i < N && performance.now() - t < 12) {
+        const s = 40000 + i * 17, x = night({ ...o, seed: s, redroad: true }).crashes, y = night({ ...o, seed: s, redroad: false }).crashes;
+        a += x; b += y; na += x > 0; nb += y > 0; $('gA').children[i].className = x ? 'bad' : 'ok'; $('gB').children[i].className = y ? 'bad' : 'ok'; i++;
+      }
+      $('nightsOut').textContent = i < N ? `Night ${i} of ${N}` : `Crashes on ${nb} of ${N} nights without RedRoad, and ${na} of ${N} with it. Total crashes: ${b} without, ${a} with.`; if (i < N) setTimeout(go, 30);
+    }; go();
   };
 
   /* ---------- guided demo ----------
      It presses the same buttons you can press. Each caption waits for the real event,
      so nothing here is animated by hand. The traffic is one fixed night (DEMO_SEED), chosen
      because it shows every feature. RESULTS.md has the averages over many nights. */
-  const DEMO_SEED = 100;
+  const DEMO_SEED = 211;
   let demo = null;
   const latest = w => w.incidents[w.incidents.length - 1], found = () => { const i = latest(A); return A.incidents.length > demo.n && i.red !== null; };
   // after: seconds to hold once `when` is true. max: move on anyway
   const SCRIPT = [
     { text: 'A highway at night. Every post watches the road with a small radar.', go: () => { setWeather(0, 0); setNight(true); setView('sky'); } },
-    { after: 5, text: 'A truck breaks down. It has no lights.', go: () => stop('truck', 'lane') },
-    { when: found, after: 0.2, max: 24, text: 'The radar saw it stop. The road behind it turns red.' },
-    { after: 6, text: 'Drivers see red long before they can see the truck.', go: () => setView('driver') },
-    { after: 10, text: 'Same traffic, same truck. No RedRoad on the right.', go: () => { setView('split'); demo.b = B.stats.crashes; } },
-    { when: () => B.stats.crashes > demo.b, after: 4.5, max: 24, text: 'Now a storm. A car breaks down.', go: () => { clearRoad(); setWeather(2, 0); setView('road'); stop('car', 'lane'); } },
+    { after: 4, text: 'A truck breaks down. Its lights are very dim.', go: () => stop('truck', 'lane') },
+    { when: found, after: 0.2, max: 24, text: 'The radar saw it stop. The road turns red, and a white light shows the truck.' },
+    { after: 5, text: 'Drivers see red long before they can see the truck.', go: () => setView('driver') },
+    { after: 7, text: 'Same traffic, same truck. No RedRoad on the right.', go: () => { setView('split'); demo.b = B.stats.crashes; } },
+    { when: () => B.stats.crashes > demo.b + 1, after: 4, max: 24, text: 'Now a storm. A car breaks down.', go: () => { clearRoad(); setWeather(2, 0); setView('road'); stop('car', 'lane'); } },
     { when: found, after: 0.2, max: 26, text: () => found() ? 'It works in a storm too.' : 'Not found this time.' },
     { after: 5, text: 'In fog, drivers see the red post before the vehicle.', go: () => { setWeather(0, 1); setView('driver'); } },
-    { after: 10, text: 'If a post breaks, the posts next to it notice.', go: () => { setWeather(0, 0); setView('sky'); killPost(8); } },
-    { after: 7, fast: 2, text: 'Hardest case: a truck hides a stopping bike from the radar. (Double speed)', go: () => { killPost(8); clearRoad(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); } },
+    { after: 8, text: 'If a post breaks, the posts next to it notice.', go: () => { setWeather(0, 0); setView('sky'); killPost(8); } },
+    { after: 5, fast: 2, text: 'Hardest case: a truck hides a stopping bike from the radar. (Double speed)', go: () => { killPost(8); clearRoad(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); } },
     { when: found, after: 0.3, max: 70, text: () => !found() ? 'Not found this time. RESULTS.md says how often that happens.' : latest(A).why === 'went missing' ? 'The next posts noticed it never arrived.' : 'The radar still saw it stop.' },
-    { after: 6, text: 'No camera. No app. The road itself warns you.' },
-    { after: 5, text: '', go: () => endDemo() }
+    { after: 5, text: 'No camera. No app. The road itself warns you.' },
+    { after: 4, text: '', go: () => endDemo() }
   ];
   function startDemo(s) { card(null); mode = 'demo'; demo = { t: 0, i: 0, at: 0, since: null, n: 0 }; document.body.classList.add('show'); seed = typeof s === 'number' ? s : DEMO_SEED; deadPost = null; $('kill').textContent = 'Break a post'; $('obey').value = 70; $('obey').oninput({ target: $('obey') }); setWeather(0, 0); setNight(true); setFlow(800); fresh(); $('play').blur(); }
   function endDemo() { mode = 'free'; demo = null; document.body.classList.remove('show'); $('caption').hidden = true; setView('sky'); }
@@ -143,7 +150,7 @@
   /* ---------- driving challenge ---------- */
   const keys = {}; let trip = null;
   function card(html, wire) { $('card').hidden = !html; if (html) { $('card').innerHTML = html; wire && wire(); const b = $('card').querySelector('button'); b && b.focus(); } }
-  function offerDrive() { card('<h3>Can you stop in time?</h3><p>You are driving at 80 km/h at night. Somewhere ahead, a truck has broken down with no lights. You drive twice: first on a normal road, then with RedRoad.</p><p>Brake with the <b>down arrow</b> or <b>space</b>. Steer with <b>left</b> and <b>right</b>.</p><div class="row two"><button class="main" id="go">Start driving</button><button id="no">Not now</button></div>', () => { $('go').onclick = () => { trip = { round: 0, res: [] }; drive(); }; $('no').onclick = () => card(null); }); }
+  function offerDrive() { card('<h3>Can you stop in time?</h3><p>You are driving at 80 km/h at night. Somewhere ahead, a truck has broken down with very dim lights. You drive twice: first on a normal road, then with RedRoad.</p><p>Brake with the <b>down arrow</b> or <b>space</b>. Steer with <b>left</b> and <b>right</b>.</p><div class="row two"><button class="main" id="go">Start driving</button><button id="no">Not now</button></div>', () => { $('go').onclick = () => { trip = { round: 0, res: [] }; drive(); }; $('no').onclick = () => card(null); }); }
   function drive() {
     card(null); mode = 'drive'; document.body.classList.add('drive'); hw.clearSlot(0); const lane = Math.random() < 0.7 ? 0 : 1, x = 640 + Math.random() * 230;
     const w = A = new World({ seed: 100 + Math.floor(Math.random() * 9999), env, flow: 0, redroad: trip.round === 1 }); const t = w.make('truck', x - 75, ROAD.lanes[lane], 16); w.fail(t, 'lane'); w.run(14);

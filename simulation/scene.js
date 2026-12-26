@@ -24,7 +24,7 @@
   /* ---------------------------------------------------------------- vehicles */
   const M = {
     rubber: std(0x0b0b0c, 0.9), rim: std(0x8b9096, 0.4, 0.6), glass: std(0x0a0f16, 0.12, 0.3), dark: std(0x17191c, 0.8), chrome: std(0xb8bec6, 0.25, 0.7),
-    head: glowMat(0xfff0cf, 3.2), tail: glowMat(0xff1408, 1.3), brake: glowMat(0xff1408, 4), off: std(0x2a1514, 0.4), offHead: std(0x55585c, 0.3),
+    head: glowMat(0xfff0cf, 3.2), tail: glowMat(0xff1408, 1.3), brake: glowMat(0xff1408, 4), dim: glowMat(0xff1408, 0.16), off: std(0x2a1514, 0.4), offHead: std(0x55585c, 0.3),
     cabin: glowMat(0xffdf9e, 0.55), skin: std(0x7a5138, 0.8), helmet: std(0xd8dde2, 0.3), cloth: std(0x2f4a63, 0.9), cargo: std(0x6b5a3e, 0.95)
   };
   const box = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); return b; };
@@ -189,13 +189,14 @@
         const band = std(0xf5a21a, 0.6); for (const y of [0.55, 0.95]) { const b = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.16, 12), band); b.position.y = y; g.add(b); }
         const panel = box(0.95, 0.05, 0.7, std(0x10264a, 0.2, 0.4), 0, 3.62, -0.1); panel.rotation.x = -0.45; g.add(panel);
         const lampMat = new T.MeshBasicMaterial({ color: 0x1a1a1a }); g.add(box(0.12, 1.12, 0.4, M.dark, -0.1, 2.75, 0)); const face = box(0.05, 1.0, 0.3, lampMat, -0.18, 2.75, 0); g.add(face); const face2 = box(0.05, 1.0, 0.16, lampMat, -0.1, 2.75, 0.17); g.add(face2);
-        if (p.radar) { g.add(box(0.2, 0.28, 0.28, std(0xe7eaee, 0.5), 0.14, 1.72, 0.1)); g.add(box(0.03, 0.18, 0.18, M.dark, 0.26, 1.72, 0.1)); }
+        const whiteMat = new T.MeshBasicMaterial({ color: 0x1a1a1a }); if (p.radar) { g.add(box(0.16, 0.16, 0.5, whiteMat, 0.05, 3.36, 0.2)); g.add(box(0.2, 0.28, 0.28, std(0xe7eaee, 0.5), 0.14, 1.72, 0.1)); g.add(box(0.03, 0.18, 0.18, M.dark, 0.26, 1.72, 0.1)); }
         const add = (tex, w, h, op) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tex, blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: op })); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; return m; };
         const pool = add(poolTex, 74, 19, 0); pool.position.set(-9, 0.045, 5.2); g.add(pool); const streak = add(poolTex, 46, 2.2, 0); streak.position.set(-20, 0.05, 2.4); streak.rotation.z = 0.1; g.add(streak);
+        const flood = add(poolTex, 66, 17, 0); flood.position.set(0, 0.055, 5.6); flood.renderOrder = 5; g.add(flood); const halo = new T.Sprite(new T.SpriteMaterial({ map: softDot, color: 0xfff6e2, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 })); halo.position.set(0.1, 3.36, 0.3); g.add(halo);
         const glow = new T.Sprite(new T.SpriteMaterial({ map: softDot, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0 })); glow.position.set(-0.25, 2.75, 0.05); g.add(glow);
         // radar view, 20 degrees either side, only the half that covers the road
         const a = 0.349, R = 92, sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(R, 0.4); sh.lineTo(R, 11); sh.lineTo(11 / Math.tan(a), 11); sh.closePath(); const cone = new T.Mesh(new T.ShapeGeometry(sh), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, on: { value: 0 }, range: { value: 90 } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform float t,on,range;void main(){float d=length(p);float ring=smoothstep(.82,1.,fract(d/22.-t*1.1));gl_FragColor=vec4(.25,.62,1.,1.)*(on*(.035+.13*ring)*(1.-smoothstep(range*.7,range,d)));}' })); cone.rotation.x = Math.PI / 2; cone.position.y = 0.06; cone.renderOrder = 4; if (p.radar) g.add(cone);
-        return { p, g, lampMat, pool, streak, glow, cone, level: 0, color: new T.Color(RED) };
+        return { p, g, lampMat, pool, streak, glow, cone, whiteMat, flood, halo, white: 0, level: 0, color: new T.Color(RED) };
       });
     }
 
@@ -203,6 +204,7 @@
       const s = this.scene; this.hemi = new T.HemisphereLight(0xb6c6e2, 0x3a3328, 0.2); this.sun = new T.DirectionalLight(0xbfd0ff, 0.2); this.sun.position.set(-300, 420, 260); s.add(this.hemi, this.sun);
       this.spots = [0, 1, 2, 3].map(() => { const l = new T.SpotLight(0xfff0d2, 0, 95, 0.36, 0.75, 1.1); s.add(l, l.target); return l; });
       this.reds = [0, 1, 2, 3, 4].map(() => { const l = new T.PointLight(RED, 0, 46, 1.4); s.add(l); return l; });
+      this.floods = [0, 1].map(() => { const l = new T.PointLight(0xfff4de, 0, 58, 1.2); s.add(l); return l; });
       const pm = new T.PMREMGenerator(this.renderer), mk = (a, b) => { const q = new T.Scene(), m = this.skyMat.clone(); m.uniforms.top.value.set(a); m.uniforms.low.value.set(b); m.uniforms.glow.value.set(0); q.add(new T.Mesh(new T.SphereGeometry(50, 16, 12), m)); return pm.fromScene(q).texture; };
       this.envNight = mk(0x05070b, 0x14181f); this.envDay = mk(0x5f8fc8, 0xb9c6cf);
     }
@@ -249,9 +251,9 @@
         let g = pool.get(c.id); if (!g) { g = build(c.kind, c.id); g.traverse(o => { o.frustumCulled = o.isSprite ? false : true; }); this.scene.add(g); pool.set(c.id, g); }
         live.add(c.id); const px = c.px === undefined ? c.x : c.px + (c.x - c.px) * alpha, py = c.py === undefined ? c.y : c.py + (c.y - c.py) * alpha, u = g.userData;
         g.visible = true; g.position.set(px - c.len / 2, 0, py); const turn = c.v > 1 ? T.MathUtils.clamp((c.y - (c.py === undefined ? c.y : c.py)) / 0.05 / Math.max(4, c.v), -0.25, 0.25) : 0; u.yaw = (u.yaw || 0) + (-turn - (u.yaw || 0)) * 0.12; g.rotation.y = c.state === 'crashed' ? ((c.id % 2 ? 1 : -1) * 0.16) : u.yaw; g.rotation.z = c.kind === 'bike' ? 0 : T.MathUtils.clamp(c.a * 0.0022, -0.02, 0.01); if (c.kind === 'bike') g.rotation.x = c.state === 'crashed' ? 1.35 : -turn * 1.6;
-        const on = c.state === 'drive' || (c.state === 'failing' && c.v > 6), brake = c.a < -1.2 && on; const night = 1 - d * 0.85;
-        for (const h of u.heads) h.material = on ? M.head : M.offHead; for (const h of u.tails) h.material = on ? (brake ? M.brake : M.tail) : M.off;
-        const inside = this.riding === c.id; u.hg.visible = u.tg.visible = on; u.hg.material.opacity = 0.8 * night; u.tg.material.opacity = (brake ? 1 : 0.55) * night; u.tg.scale.setScalar((brake ? 2.6 : 1.5) * (c.kind === 'bike' ? 0.6 : 1));
+        const on = c.state === 'drive' || (c.state === 'failing' && c.v > 6) || (c.state === 'crashed' && c.id % 2 === 0), dim = !on && (c.state === 'failing' || c.state === 'broken'), brake = c.a < -1.2 && on; const night = 1 - d * 0.85;
+        for (const h of u.heads) h.material = on ? M.head : M.offHead; for (const h of u.tails) h.material = on ? (brake ? M.brake : M.tail) : dim ? M.dim : M.off;
+        const inside = this.riding === c.id; u.hg.visible = on; u.tg.visible = on || dim; u.hg.material.opacity = 0.8 * night; u.tg.material.opacity = (brake ? 1 : dim ? (this.env.fog ? 0.02 : this.env.rain ? 0.06 : 0.12) : 0.55) * night; u.tg.scale.setScalar((brake ? 2.6 : dim ? 1 : 1.5) * (c.kind === 'bike' ? 0.6 : 1));
         u.beam.visible = on; u.beam.material.opacity = (inside ? 0.045 : 0.34) * night; u.wet.visible = on && this.wet > 0.05; u.wet.material.opacity = (brake ? 0.8 : 0.4) * this.wet * night;
         g.traverse(o => { if (o.isMesh && inside && o !== u.beam) o.visible = false; else if (o.isMesh && u.wasInside && !inside) o.visible = true; }); u.wasInside = inside;
         if (inside) u.hg.visible = u.tg.visible = false;
@@ -261,7 +263,7 @@
       pool.forEach((g, id) => { if (!live.has(id)) { this.scene.remove(g); g.traverse(o => { if (o.isSprite) o.material.dispose(); }); pool.delete(id); } });
       lit.sort((a, b) => a[0] - b[0]); this.spots.forEach((l, i) => { const e = lit[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[2] + 0.2, e[1].kind === 'truck' || e[1].kind === 'bus' ? 1.3 : 0.95, e[3]); l.target.position.set(e[2] + 40, 0.1, e[3] - 0.4); l.intensity = 5.5 * (1 - d); });
       // posts
-      const blink = (Math.sin(this.time * 7) + 1) / 2, slow = Math.sin(this.time * 3) > 0 ? 1 : 0, near = [];
+      const blink = (Math.sin(this.time * 7) + 1) / 2, slow = Math.sin(this.time * 3) > 0 ? 1 : 0, near = [], white = [];
       const L = world.lights; this.posts.forEach((q, i) => {
         q.g.visible = D; if (!D) return; const s = L[i], want = s === 'red' ? 1 : s === 'amber' ? 0.6 + 0.4 * blink : s === 'fault' ? 0.4 * slow : 0; if (s === 'red') q.color.set(RED); else if (s === 'amber' || s === 'fault') q.color.set(AMBER);
         q.level += (want - q.level) * 0.22; const k = q.level * (s === 'red' ? 0.86 + 0.14 * blink : 1), dist = Math.hypot(q.p.x - cam.position.x, cam.position.y - 2.7, cam.position.z);
@@ -269,9 +271,13 @@
         q.pool.material.color.copy(q.color); q.pool.material.opacity = k * (0.62 - 0.36 * d); q.streak.material.color.copy(q.color); q.streak.material.opacity = k * this.wet * 0.75 * (1 - d * 0.6);
         q.glow.material.color.copy(q.color); q.glow.material.opacity = k * Math.exp(-dist * this.mist * 0.42) * (0.95 - 0.3 * d); const g = (4.2 + dist * 0.026) * haze; q.glow.scale.set(g, g, 1);
         const cu = q.cone.material.uniforms; cu.t.value = this.time; cu.range.value = 90 * [1, 0.96, 0.83][this.env.rain]; cu.on.value += ((sensing && s !== 'dead' ? 1 : 0) - cu.on.value) * 0.1; q.cone.visible = cu.on.value > 0.02;
+        // white floodlight on the stopped vehicle
+        q.white += ((world.detector.flood[i] ? 1 : 0) - q.white) * 0.15; const f = q.white; q.whiteMat.color.setHex(0xfff4de).multiplyScalar(f * 5).addScalar(0.03); q.flood.material.color.setHex(0xfff1d6); q.flood.material.opacity = f * 0.5 * (1 - d * 0.85);
+        q.halo.material.opacity = f * Math.exp(-dist * this.mist * 0.42) * 0.8 * (1 - d * 0.7); const hs = (2.6 + dist * 0.014) * haze; q.halo.scale.set(hs, hs, 1); if (f > 0.05) white.push([dist, q, f]);
         if (k > 0.1) near.push([dist, q, k]);
       });
       near.sort((a, b) => a[0] - b[0]); this.reds.forEach((l, i) => { const e = near[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[1].p.x - 1.4, 3.2, 1.4); l.color.copy(e[1].color); l.intensity = 9 * e[2] * (1 - d * 0.7); });
+      this.floods.forEach((l, i) => { const e = white[i]; if (!e) { l.intensity = 0; return; } l.position.set(e[1].p.x - 3, 7, 3); l.intensity = 3.2 * e[2] * (1 - d * 0.85); });
     }
 
     render(views, dt) { // views: [{world, slot, alpha}] - two of them means split screen

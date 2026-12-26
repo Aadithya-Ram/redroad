@@ -9,7 +9,7 @@
 <body>
 <canvas id="view" aria-label="Live 3D highway. Click a vehicle to break it down."></canvas>
 <div id="tags"></div>
-<div id="splitLabels" hidden><span>With RedRoad</span><span>Without RedRoad</span></div>
+<div id="splitLabels" hidden><span>With RedRoad<b id="sWith"></b></span><span>Without RedRoad<b id="sWithout"></b></span></div>
 
 <header id="status" aria-live="polite"><i></i><div><b id="statusMain">Road clear</b><span id="statusSub">Eight radars are watching the traffic</span></div></header>
 
@@ -44,11 +44,14 @@
   <h2>Same traffic, two roads</h2>
   <div class="score"><div><b id="cWith">0</b><span>crashes with RedRoad</span></div><div><b id="cWithout">0</b><span>crashes without</span></div></div>
   <button id="nights" class="wide">Test 40 nights in this weather</button>
+    <p class="hint" id="nightsHow">Runs 40 different nights at high speed. Each night, one truck breaks down. The same traffic drives past it on both roads, and we count the crashes.</p>
+    <div id="nightsGrid" hidden><span>Without RedRoad</span><div id="gB"></div><span>With RedRoad</span><div id="gA"></div></div>
   <p id="nightsOut" class="hint" aria-live="polite"></p>
   <h2>How far it can be seen</h2>
   <div class="bars" id="bars">
-    <div><span>Dark stopped truck</span><b id="bDark"></b><i><u class="d"></u></i></div>
-    <div><span>Red post</span><b id="bRed"></b><i><u class="r"></u></i></div>
+    <div><span>Stopped truck, dim lights</span><b id="bDark"></b><i><u class="d"></u></i></div>
+    <div><span>Stopped truck, lit by a post</span><b id="bFlood"></b><i><u class="f"></u></i></div>
+      <div><span>Red post</span><b id="bRed"></b><i><u class="r"></u></i></div>
     <div><span>Radar sees a truck</span><b id="bRad"></b><i><u class="b"></u></i></div>
   </div>
   <h2>What the posts are saying</h2>
