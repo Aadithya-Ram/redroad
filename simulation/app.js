@@ -7,7 +7,7 @@
   const cam = hw.camera, V3 = THREE.Vector3;
 
   const env = { rain: 0, fog: false, night: true }, opt = { flow: 800, obey: 0.7, where: 'lane', view: 'sky', sensing: true };
-  let A, B, seed = 7, acc = 0, mode = 'free', focus = 640, rideId = null, crashSeen = [0, 0], tags = [], hover = null, deadPost = null, run40 = 0;
+  let A, B, seed = 7, acc = 0, mode = 'free', focus = 640, rideId = null, crashSeen = [0, 0], tags = [], hover = null, deadPost = null, run40 = 0, test = null;
 
   function fresh(warm = 55) {
     hw.clearSlot(0); hw.clearSlot(1); const o = { seed, env, flow: opt.flow, obey: opt.obey };
@@ -15,20 +15,24 @@
     for (const w of [A, B]) w.stats.crashes = 0; crashSeen = [A.events.length, B.events.length]; tags = []; rideId = null; acc = 0;
   }
   const both = f => { f(A); f(B); };
+  // The big crash numbers show the 40 nights test while its result is up, and the live road otherwise.
+  function endTest() { run40++; test = null; $('nightsOut').textContent = ''; $('nightsGrid').hidden = true; }
+  const zero = () => both(w => { w.stats.crashes = 0; });
 
   /* ---------- actions ---------- */
   const press = (box, btn) => box.querySelectorAll('button').forEach(b => { if (b.id !== 'dayBtn' && b.id !== 'sense') b.setAttribute('aria-pressed', b === btn); });
-  function setWeather(rain, fog) { env.rain = +rain; env.fog = !!+fog; press($('weather'), document.querySelector(`#weather [data-rain="${env.rain}"][data-fog="${env.fog ? 1 : 0}"]`)); bars(); $('nightsOut').textContent = ''; $('nightsGrid').hidden = true; run40++; }
-  function setNight(n) { env.night = n; $('dayBtn').setAttribute('aria-pressed', !n); bars(); }
+  function setWeather(rain, fog) { env.rain = +rain; env.fog = !!+fog; press($('weather'), document.querySelector(`#weather [data-rain="${env.rain}"][data-fog="${env.fog ? 1 : 0}"]`)); bars(); endTest(); if (mode === 'free' && A) zero(); }
+  function setNight(n) { endTest(); if (mode === 'free' && A) zero(); env.night = n; $('dayBtn').setAttribute('aria-pressed', !n); bars(); }
   function setView(v) { opt.view = v; press($('views'), document.querySelector(`#views [data-view="${v}"]`)); rideId = null; camT = 0; if (v !== 'driver') { cam.fov = 50; cam.updateProjectionMatrix(); } if (v === 'sky') placeSky(true); $('splitLabels').hidden = v !== 'split'; }
-  function setFlow(f) { opt.flow = +f; both(w => { w.flow = opt.flow; w.nextSpawn = Math.min(w.nextSpawn, w.t + 2); }); press($('flow'), document.querySelector(`#flow [data-flow="${f}"]`)); }
-  function stop(kind, where) { both(w => w.breakdown({ kind, where: where || opt.where })); }
-  function clearRoad() { both(w => w.clearRoad()); tags = []; }
+  function setFlow(f) { endTest(); opt.flow = +f; both(w => { w.flow = opt.flow; w.nextSpawn = Math.min(w.nextSpawn, w.t + 2); }); press($('flow'), document.querySelector(`#flow [data-flow="${f}"]`)); }
+  function stop(kind, where) { endTest(); both(w => w.breakdown({ kind, where: where || opt.where })); }
+  function clearRoad() { endTest(); both(w => w.clearRoad()); tags = []; }
   function killPost(i) {
     if (i === undefined) i = deadPost !== null ? deadPost : (() => { const z = A.detector.hazards[0], x = z ? z.x : 700; let b = 7; POSTS.forEach((p, k) => { if (p.radar && Math.abs(p.x - x) < Math.abs(POSTS[b].x - x)) b = k; }); return Math.max(5, b - 1); })();
     A.postOk[i] = !A.postOk[i]; const dead = A.postOk.indexOf(false); deadPost = dead < 0 ? null : dead; $('kill').textContent = deadPost === null ? 'Break a post' : `Repair post ${deadPost + 1}`;
   }
   function stopVehicle(c) { // a click on one exact vehicle
+    endTest();
     if (c.state === 'broken' || c.state === 'failing') { both(w => { const v = w.vehicles.find(v => v.id === c.id && v.kind === c.kind); if (v && v.state !== 'crashed') { v.state = 'drive'; v.stoppedAt = null; v.failX = null; if (v.y < 3.5) v.ty = ROAD.lanes[0]; w.incidents.filter(i => i.id === c.id).forEach(i => { i.over = true; }); } }); return; }
     A.breakdown({ id: c.id, where: opt.where }); const twin = B.vehicles.find(v => v.id === c.id && v.kind === c.kind); B.breakdown(twin ? { id: twin.id, where: opt.where } : { kind: c.kind, where: opt.where });
   }
@@ -70,7 +74,7 @@
     else if (inc && inc.stopped) { s = 'amber'; m = `${NAME[inc.kind]} stopped, not found yet`; t = 'Waiting for the next posts to notice it never arrived'; }
     else if (deadPost !== null) { s = 'amber'; m = `Post ${deadPost + 1} is broken`; t = 'Its neighbours noticed and cover part of its stretch'; }
     if (s + m + t !== lastStatus) { lastStatus = s + m + t; $('status').dataset.s = s; $('statusMain').textContent = m; $('statusSub').textContent = t; }
-    $('cWith').textContent = A.stats.crashes; $('cWithout').textContent = B.stats.crashes; const say = n => n === 1 ? '1 crash' : n + ' crashes'; $('sWith').textContent = say(A.stats.crashes); $('sWithout').textContent = say(B.stats.crashes);
+    $('cWith').textContent = test ? test.a : A.stats.crashes; $('cWithout').textContent = test ? test.b : B.stats.crashes; $('lWith').textContent = test ? `crashes with RedRoad, ${test.n} nights` : 'crashes with RedRoad'; $('lWithout').textContent = test ? `crashes without, ${test.n} nights` : 'crashes without'; const say = n => n === 1 ? '1 crash' : n + ' crashes'; $('sWith').textContent = say(A.stats.crashes); $('sWithout').textContent = say(B.stats.crashes);
     const L = D.log.slice(-5).reverse(), key = L.map(l => l.t).join(); if (key !== lastLog) { lastLog = key; $('log').replaceChildren(...L.map(l => { const li = document.createElement('li'), i = document.createElement('i'), p = document.createElement('span'); i.className = l.level; p.textContent = l.text; li.append(i, p); return li; })); }
     [...$('posts').children].forEach((b, i) => { b.dataset.s = D.lights[i]; });
   }
@@ -101,17 +105,17 @@
   $('where').onclick = e => { const b = e.target.closest('button'); if (b) { opt.where = b.dataset.where; press($('where'), b); } };
   $('flow').onclick = e => { const b = e.target.closest('button'); if (b) setFlow(b.dataset.flow); };
   $('views').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sense') { opt.sensing = !opt.sensing; b.setAttribute('aria-pressed', opt.sensing); } else setView(b.dataset.view); };
-  $('obey').oninput = e => { opt.obey = e.target.value / 100; $('obeyOut').textContent = e.target.value + '%'; both(w => { w.obey = opt.obey; }); };
-  $('clear').onclick = clearRoad; $('hidden').onclick = () => both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); $('kill').onclick = () => killPost();
+  $('obey').oninput = e => { endTest(); opt.obey = e.target.value / 100; $('obeyOut').textContent = e.target.value + '%'; both(w => { w.obey = opt.obey; }); };
+  $('clear').onclick = clearRoad; $('hidden').onclick = () => { endTest(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); }; $('kill').onclick = () => killPost();
   // Test 40 nights: the same engine, run without graphics. One square per night, red if there was any crash.
   $('nights').onclick = () => {
-    const id = ++run40, N = 40, o = { env: { ...env }, flow: opt.flow, obey: opt.obey, kind: 'truck', watch: 90 }; let i = 0, a = 0, b = 0, na = 0, nb = 0;
+    const id = ++run40, N = 40, o = { env: { ...env }, flow: opt.flow, obey: opt.obey, kind: 'truck', watch: 90 }; let i = 0, a = 0, b = 0, na = 0, nb = 0; test = { a, b, n: 0 };
     for (const g of ['gA', 'gB']) $(g).replaceChildren(...Array.from({ length: N }, () => document.createElement('i'))); $('nightsGrid').hidden = false;
     const go = () => {
       if (id !== run40) return; const t = performance.now();
       while (i < N && performance.now() - t < 12) {
         const s = 40000 + i * 17, x = night({ ...o, seed: s, redroad: true }).crashes, y = night({ ...o, seed: s, redroad: false }).crashes;
-        a += x; b += y; na += x > 0; nb += y > 0; $('gA').children[i].className = x ? 'bad' : 'ok'; $('gB').children[i].className = y ? 'bad' : 'ok'; i++;
+        a += x; b += y; na += x > 0; nb += y > 0; $('gA').children[i].className = x ? 'bad' : 'ok'; $('gB').children[i].className = y ? 'bad' : 'ok'; i++; test = { a, b, n: i };
       }
       $('nightsOut').textContent = i < N ? `Night ${i} of ${N}` : `Crashes on ${nb} of ${N} nights without RedRoad, and ${na} of ${N} with it. Total crashes: ${b} without, ${a} with.`; if (i < N) setTimeout(go, 30);
     }; go();
@@ -138,7 +142,7 @@
     { after: 4, fast: 4, text: 'Hardest case: a truck hides a stopping bike. (Sped up)', go: () => { setWeather(0, 0); setView('sky'); clearRoad(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); } },
     { when: found, after: 0.3, max: 70, text: () => !found() ? 'Not found this time. RESULTS.md says how often that happens.' : latest(A).why === 'went missing' ? 'The next posts noticed it never arrived.' : 'The radar still saw it stop.' },
     { after: 3, text: 'No camera. No app. The road itself warns you.' },
-    { after: 3.5, text: '', go: () => { endDemo(); clearRoad(); } }
+    { after: 3.5, text: '', go: () => { endDemo(); clearRoad(); zero(); } }
   ];
   function startDemo(s) { card(null); mode = 'demo'; demo = { t: 0, i: 0, at: 0, since: null, n: 0 }; document.body.classList.add('show'); seed = typeof s === 'number' ? s : DEMO_SEED; deadPost = null; $('kill').textContent = 'Break a post'; $('obey').value = 70; $('obey').oninput({ target: $('obey') }); setWeather(0, 0); setNight(true); setFlow(800); fresh(); $('play').blur(); }
   function endDemo() { mode = 'free'; demo = null; document.body.classList.remove('show'); $('caption').hidden = true; setView('sky'); }
