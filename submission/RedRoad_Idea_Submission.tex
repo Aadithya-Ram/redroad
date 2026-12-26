@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm,top=2.3cm,bottom=2.1cm,headheight=14pt]{geometry}
+\usepackage{booktabs,array,graphicx,xcolor,titlesec,fancyhdr,enumitem,caption}
+\definecolor{rr}{RGB}{150,20,20}
+\usepackage[colorlinks=true,urlcolor=rr,linkcolor=black]{hyperref}
+\titleformat{\section}{\large\bfseries\color{rr}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{itemsep=1.5pt,topsep=2pt,leftmargin=1.4em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\graphicspath{{../assets/}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small RedRoad: idea submission}\rhead{\small Aadithya Ram, Abhishek Bharati}\cfoot{\small\thepage}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{rr} RedRoad}\\[4pt]
+{\large Roadside posts that slow drivers down before they reach a stopped vehicle}\\[7pt]
+Aadithya Ram and Abhishek Bharati\\
+Amrita Vishwa Vidyapeetham, Coimbatore\\[3pt]
+{\small Road Safety Innovation Challenge and Hackathon 2027, CoERS, IIT Madras}
+\end{center}
+\vspace{2pt}\hrule\vspace{4pt}
+
+\section{Theme}
+\textbf{Safer Speeds on Rural Roads and Highways.}
+
+Speed cameras already catch fast drivers and send them a challan. That controls everyday speeding. But a camera cannot tell a driver that a truck is standing in the lane 300 m ahead. A speed that was safe a minute ago is now deadly. RedRoad works on that part. It lowers the speed of traffic at the exact place and time where a vehicle has stopped. It is an extra layer of safety on top of cameras, not a replacement for them.
+
+\section{Problem definition}
+On a dark highway, a driver often sees a stopped vehicle only when it comes into the headlights, and at highway speed that can be too late to stop. In 2025, \textbf{4,716 people died and 11,387 were injured} in India in crashes with a parked vehicle [1]. Nothing on most roads warns the drivers who are coming from behind.
+
+\section{Road users and place}
+\begin{itemize}
+\item \textbf{Who gets hurt:} people on motorbikes and in cars that run into a stopped truck, and people standing next to a vehicle that has broken down.
+\item \textbf{Where:} rural roads and highways. Rural areas had 71.5\% of all road deaths in 2025 [1].
+\item \textbf{When:} mainly in the dark, in rain and in fog. About 43\% of all crashes in 2025 were between 6 pm and 6 am [1].
+\end{itemize}
+
+\section{Proposed solution}
+RedRoad is a row of solar posts beside a dangerous stretch of road. Each post has a small radar and a light, and the posts talk to each other by radio.
+
+\begin{enumerate}
+\item \textbf{Measure.} The radar reads the speed and distance of passing vehicles.
+\item \textbf{Find.} A post sees a vehicle stop, or the next posts notice that it never arrived.
+\item \textbf{Warn.} The posts behind the vehicle turn red. The nearest post shines a white light on it.
+\item \textbf{Slow down.} Drivers see red from far away and brake early.
+\end{enumerate}
+
+\begin{figure}[h!]
+\centering\includegraphics[width=0.80\textwidth]{sim-side-by-side.jpg}
+\caption{Our working simulation. The traffic and the stopped truck are the same on both sides. With RedRoad (left) there are no crashes. Without it (right) there are two.}
+\end{figure}
+
+We have built this as a live 3D simulation. Try it in a browser: \href{https://aadithya-ram.github.io/redroad/}{aadithya-ram.github.io/redroad}
+
+\textbf{The hardware is in progress.} It is a tabletop road with an ESP32 board, sensors and an LED strip. When a toy truck stops, the road behind it turns red. There was not enough time to finish it for the online round, so we will show it live in the offline round.
+
+\section{Novelty}
+\begin{itemize}
+\item \textbf{It finds missing vehicles.} If a vehicle passes one post but does not reach the next ones, it must have stopped in between. This works even when the radar did not see it stop.
+\item \textbf{It warns the driver directly.} Radar on UK motorways also finds stopped vehicles, but it alerts a control room operator [2]. New NHAI cameras alert patrol vehicles or an ambulance [3]. RedRoad lights up the road for the drivers who are about to reach the danger.
+\item \textbf{It is low cost and works alone.} It needs no control room, no internet, no power line and no app. It has no camera, so it does not record faces or number plates.
+\end{itemize}
+
+\section{Road safety impact}
+\textbf{Target outcome:} fewer deaths and injuries from hitting stopped vehicles, by making traffic slow down before it reaches them. Every 10\% cut in the 4,716 deaths would save about \textbf{470 lives a year}.
+
+\textbf{What our simulation shows.} We ran 100 nights for each kind of weather. Every night ran twice with the same traffic, once without RedRoad and once with it.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Truck stopped in a lane at night} & \textbf{Clear} & \textbf{Rain} & \textbf{Storm} & \textbf{Fog}\\
+\midrule
+Average speed 300 m before the truck, without & 68 km/h & 60 km/h & 52 km/h & 52 km/h\\
+Average speed 300 m before the truck, with & \textbf{43 km/h} & \textbf{41 km/h} & \textbf{41 km/h} & \textbf{42 km/h}\\
+Crashes in 100 nights, without & 129 & 147 & 159 & 171\\
+Crashes in 100 nights, with & \textbf{3} & \textbf{5} & \textbf{7} & \textbf{5}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These numbers are for a hard case: a dim truck in a lane, steady traffic, and no warning triangle. We assumed that 70\% of drivers obey the lights. Real breakdowns crash much less often, so the useful part is the difference between the two roads. The weakest case is a motorbike hidden by a truck. It takes about 29 seconds to find, and crashes fall only from 125 to 71.
+
+\textbf{How we will measure it on a real road:}
+\begin{itemize}
+\item \textbf{Speed:} traffic at least 10 km/h slower 300 m before a stopped vehicle. The posts' own radar measures this.
+\item \textbf{Time:} the red light comes on within 5 seconds of the vehicle stopping.
+\item \textbf{Safety:} crash and near-miss records before and after the posts are put up.
+\end{itemize}
+
+\section{Evidence}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{12.2cm}r@{}}
+\toprule
+\textbf{India, 2025} [1] & \textbf{Number}\\
+\midrule
+All road deaths & 1,84,769\\
+Deaths linked to over-speeding (70.4\% of all road deaths) & 1,30,134\\
+Deaths when a vehicle was hit from behind (23.9\%) & 44,114\\
+\textbf{Deaths in crashes with a parked vehicle (2.6\%, up 5.1\% in one year)} & \textbf{4,716}\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Over-speeding is a cause and the last two are types of crash, so the rows overlap.}
+
+\begin{itemize}
+\item About 40 people died in every 100 crashes with a parked vehicle in 2025 (4,716 deaths in 11,691 crashes) [1].
+\item On National Highways, over-speeding is linked to 76.5\% of deaths [1].
+\item On one Indian expressway, 49\% of fatal crashes from 2012 to 2018 were rear-end crashes [4].
+\item Every 1\% rise in average speed raises the risk of a fatal crash by 4\% [5].
+\item Warning drivers early has helped on real roads. In Texas, a system that warned drivers about stopped traffic ahead cut the crash risk by 18 to 45\% in a small study [6].
+\end{itemize}
+
+\section{Feasibility}
+\textbf{Who deploys it:} NHAI and toll road companies on National Highways, and state PWDs on state and rural roads.
+
+\textbf{Rough cost:} about Rs.\ 4,900 in parts for a radar post and Rs.\ 2,000 for a light-only post. One 500 m black spot in one direction needs 8 radar posts and 4 light-only posts, which is \textbf{about Rs.\ 47,000 in parts}. The radar price is from a shop listing and the rest are our estimates. Poles, labour, approval and maintenance are extra.
+
+\textbf{First pilot:} one black spot, one direction, for 3 months. In the first month the posts only record. In the next two months the lights are on, and we compare the speeds. The government has listed 13,795 black spots on National Highways [7], so there are many places to start.
+
+\textbf{What we still have to solve:} red roadside lights and the radar need official permission. In our simulation, a false red light comes about once in 75 minutes in normal traffic, and we must bring that down before a real road.
+
+\section*{Sources}
+{\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=1pt]
+\item Ministry of Road Transport and Highways, \href{https://morth.gov.in/backend/documents/uploaded/Road\%20Accidents\%20in\%20India\%202025.pdf}{Road Accidents in India 2025}, Tables 1.5, 2.9, 3.1 and 7.3, and Section 7.
+\item National Highways UK, \href{https://nationalhighways.co.uk/our-work/smart-motorways-evidence-stocktake/stopped-vehicle-detection-upgrades/}{Stopped vehicle detection upgrades}.
+\item NHAI, \href{https://nhai.gov.in/nhai/sites/default/files/2023-10/Press_Release-ATMS_Policy.pdf}{press release on ATMS standards}, October 2023.
+\item Bisht and Tiwari, \href{https://ascelibrary.org/doi/10.1061/JTEPBS.0000767}{Assessment of Fatal Rear-End Crash Risk Factors of an Expressway in India}, ASCE.
+\item World Health Organization, \href{https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries}{Road traffic injuries}.
+\item Texas A\&M Transportation Institute, \href{https://workzonesafety.org/publication/innovative-end-of-queue-warning-system-reduces-crashes-up-to-45/}{end-of-queue warning system}.
+\item Press Information Bureau, \href{https://pib.gov.in/PressReleasePage.aspx?PRID=2100384}{black spots on National Highways}.
+\end{enumerate}
+Simulation numbers are from \texttt{RESULTS.md} and \texttt{SPEED.md} in our repository: \href{https://github.com/Aadithya-Ram/redroad}{github.com/Aadithya-Ram/redroad}}
+\end{document}

@@ -1,0 +1,300 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\usepackage{booktabs,tikz,pgfplots,array}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{rr}{RGB}{170,20,20}
+\setbeamercolor{structure}{fg=rr}
+\setbeamercolor{block title}{bg=rr,fg=white}
+\setbeamercolor{block body}{bg=gray!12,fg=black}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\hypersetup{colorlinks=true,urlcolor=rr,linkcolor=.}
+\graphicspath{{../assets/}}
+\newcommand{\src}[1]{\vfill{\tiny\color{gray} #1\par}}
+\newcommand{\morth}{\href{https://morth.gov.in/backend/documents/uploaded/Road\%20Accidents\%20in\%20India\%202025.pdf}{MoRTH, Road Accidents in India 2025}}
+
+\title[RedRoad]{RedRoad}
+\subtitle{Roadside posts that slow drivers down before they reach a stopped vehicle}
+\author[Aadithya Ram, Abhishek Bharati]{Aadithya Ram \and Abhishek Bharati}
+\institute[Amrita, Coimbatore]{Amrita Vishwa Vidyapeetham, Coimbatore}
+\date[CoERS 2027]{Road Safety Innovation Challenge and Hackathon 2027, CoERS, IIT Madras\\[4pt] Theme: Safer Speeds on Rural Roads and Highways}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{1. Novelty: what is new and why it matters}
+\textbf{In 2025, 4,716 people in India died in crashes with a parked vehicle. That is about 13 people every day.}\par\medskip
+Speed cameras already catch fast drivers. But they cannot tell a driver that a truck is standing 300 m ahead in the dark. RedRoad adds that warning.\par\medskip
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright}p{4.0cm}>{\raggedright}p{3.2cm}>{\raggedright}p{3.4cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\toprule
+\textbf{What we have today} & \textbf{What it finds} & \textbf{Who is told} & \textbf{When}\\
+\midrule
+Speed camera and e-challan & Speeding & The driver, by challan & After the offence\\
+NHAI incident cameras & 14 kinds of incidents & Patrol or ambulance & After it is detected\\
+UK motorway radar & Stopped vehicles & Control room operator & Typically 20 s\\
+\textbf{RedRoad} & \textbf{Stopped and missing vehicles} & \textbf{The drivers coming behind} & \textbf{0.4 s for a truck, in our simulation}\\
+\bottomrule
+\end{tabular}\par\medskip
+\normalsize
+\textbf{Our new idea:} if a vehicle passes one post but never reaches the next ones, it must have stopped in between. So the posts can find even a vehicle that the radar did not see stopping.
+\src{Sources: \morth, Table 1.5. \href{https://nhai.gov.in/nhai/sites/default/files/2023-10/Press_Release-ATMS_Policy.pdf}{NHAI ATMS press release, 2023}. \href{https://nationalhighways.co.uk/our-work/smart-motorways-evidence-stocktake/stopped-vehicle-detection-upgrades/}{National Highways UK, stopped vehicle detection}.}
+\end{frame}
+
+\begin{frame}{2. The solution: how it works and who uses it}
+\centering
+\begin{tikzpicture}[x=0.0126cm,y=0.9cm,font=\scriptsize]
+\fill[gray!25] (150,0) rectangle (1150,0.9);
+\draw[white,dashed,line width=1pt] (150,0.45)--(1150,0.45);
+\fill[red!45] (425,0) rectangle (770,0.9);
+\foreach \i in {0,...,3} \fill[gray!60] ({200+75*\i},1.12) circle (2.6pt);
+\foreach \i in {4,...,11} \fill[blue!60!black] ({200+75*\i},1.12) circle (2.6pt);
+\foreach \i in {3,...,7} \fill[red] ({200+75*\i},1.12) circle (3.6pt);
+\fill[orange!80!black] (775,0.08) rectangle (835,0.38);
+\fill[black!70] (270,0.08) rectangle (305,0.36);
+\draw[-{Latex},thick] (312,0.22)--(400,0.22);
+\node[below] at (805,-0.02) {stopped truck};
+\node[below] at (330,-0.02) {driver sees red and slows to 40 km/h};
+\node[above] at (312,1.2) {4 light-only posts};
+\node[above] at (765,1.2) {8 radar posts, 75 m apart, for a 500 m black spot};
+\end{tikzpicture}\par\smallskip
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small},b/.style={draw=rr,rounded corners=2pt,align=center,text width=3.05cm,minimum height=1.65cm}]
+\node[b](a){\textbf{1. Measure}\\Radar reads the speed and distance of vehicles};
+\node[b,right=of a](c){\textbf{2. Find}\\A vehicle stops, or never reaches the next post};
+\node[b,right=of c](d){\textbf{3. Warn}\\Posts behind it turn red. A white light shows the vehicle};
+\node[b,right=of d](e){\textbf{4. Slow down}\\Drivers brake early, before they can see it};
+\draw[-{Latex},thick](a)--(c);\draw[-{Latex},thick](c)--(d);\draw[-{Latex},thick](d)--(e);
+\end{tikzpicture}\par\smallskip
+\begin{itemize}\small
+\item \textbf{How it fits the theme:} a speed that is safe on an empty road is not safe when a truck is standing in the lane. RedRoad lowers the speed at that place, at that moment.
+\item \textbf{With cameras:} cameras and e-challans control everyday speeding. RedRoad is an extra layer for the sudden danger.
+\item \textbf{Who uses it:} road authorities put up the posts. Drivers need no app and no device.
+\item \textbf{No camera of its own:} it works in the dark and does not record faces or number plates.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{3. Current stage: working software PoC, hardware in progress}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\small
+\textbf{Software: working now}
+\begin{itemize}\small
+\item Live 3D highway with traffic, radar and lights
+\item Clear, rain, storm, fog and daytime
+\item 16 test cases, 100 nights each
+\item Open it: \href{https://aadithya-ram.github.io/redroad/}{aadithya-ram.github.io/redroad}
+\item Code: \href{https://github.com/Aadithya-Ram/redroad}{github.com/Aadithya-Ram/redroad}
+\end{itemize}\smallskip
+\textbf{Hardware: in progress}
+\begin{itemize}\small
+\item Tabletop road with an ESP32 board, 16 sensors and an LED strip, about Rs.\ 2,300 in parts
+\item Stop a toy truck and the road behind it turns red
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\includegraphics[width=\linewidth]{sim-side-by-side.jpg}\\[1pt]
+{\scriptsize Our simulation, same traffic and same stopped truck. Left: with RedRoad, 0 crashes. Right: without it, 2 crashes.}
+\end{column}
+\end{columns}
+\medskip
+\begin{block}{The hardware will be shown live in the offline round}
+There was not enough time to finish it for the online round. The simulation already runs the same idea: find the stopped vehicle, then turn the road behind it red.
+\end{block}\end{frame}
+
+\begin{frame}{4. Road safety impact: the problem in numbers}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{India, 2025} & \textbf{Deaths} & \textbf{Share}\\
+\midrule
+All road deaths & 1,84,769 & 100\%\\
+Over-speeding & 1,30,134 & 70.4\%\\
+Vehicle hit from behind & 44,114 & 23.9\%\\
+\textbf{Crash with a parked vehicle} & \textbf{4,716} & \textbf{2.6\%}\\
+\bottomrule
+\end{tabular}\par\smallskip
+{\tiny Over-speeding is a cause and the last two are crash types, so the rows overlap.}\par\smallskip
+\textbf{Crashes with a parked vehicle, 2025}
+\begin{itemize}\footnotesize
+\item 11,691 crashes and 11,387 people injured
+\item About 40 deaths in every 100 crashes
+\item Deaths went up 5.1\% in one year
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\small
+\textbf{Where and when}
+\begin{itemize}\footnotesize
+\item 71.5\% of road deaths are in rural areas
+\item 43\% of crashes are between 6 pm and 6 am
+\item On National Highways, over-speeding is linked to 76.5\% of deaths
+\item On one Indian expressway, 49\% of fatal crashes were rear-end crashes
+\end{itemize}\medskip
+\textbf{Why speed matters}\\
+Every 1\% rise in average speed raises the risk of a fatal crash by 4\% (WHO).
+\end{column}
+\end{columns}
+\begin{block}{What we can change}
+Every 10\% cut in parked-vehicle deaths would save about \textbf{470 lives a year}. Slower traffic can also help in hit-from-behind crashes, which killed 44,114.
+\end{block}
+\src{Sources: \morth, Tables 1.5, 2.9, 3.1, 7.3. \href{https://ascelibrary.org/doi/10.1061/JTEPBS.0000767}{Bisht and Tiwari, ASCE, crashes from 2012 to 2018}. \href{https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries}{WHO, Road traffic injuries}. The 470 is our own calculation.}
+\end{frame}
+
+\begin{frame}{4. Road safety impact: our results and how we will measure it}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\centering\small\textbf{Average speed 300 m before the truck (km/h)}\\[2pt]
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=3.7cm,bar width=9pt,ymin=0,ymax=95,symbolic x coords={Clear,Rain,Storm,Fog},xtick=data,enlarge x limits=0.18,axis lines*=left,ytick=\empty,nodes near coords,every node near coord/.append style={font=\scriptsize},legend style={font=\scriptsize,draw=none,fill=none,at={(1,1.12)},anchor=north east,legend columns=2},tick label style={font=\scriptsize}]
+\addplot[fill=gray!55,draw=gray!80!black] coordinates {(Clear,68)(Rain,60)(Storm,52)(Fog,52)};
+\addplot[fill=rr,draw=rr] coordinates {(Clear,43)(Rain,41)(Storm,41)(Fog,42)};
+\legend{Without,With RedRoad}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering\small\textbf{Crashes in 100 nights, truck stopped in a lane}\\[2pt]
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=3.7cm,bar width=9pt,ymin=0,ymax=235,symbolic x coords={Clear,Rain,Storm,Fog},xtick=data,enlarge x limits=0.18,axis lines*=left,ytick=\empty,nodes near coords,every node near coord/.append style={font=\scriptsize},legend style={font=\scriptsize,draw=none,fill=none,at={(1,1.12)},anchor=north east,legend columns=2},tick label style={font=\scriptsize}]
+\addplot[fill=gray!55,draw=gray!80!black] coordinates {(Clear,129)(Rain,147)(Storm,159)(Fog,171)};
+\addplot[fill=rr,draw=rr] coordinates {(Clear,3)(Rain,5)(Storm,7)(Fog,5)};
+\legend{Without,With RedRoad}
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\begin{itemize}\small
+\item These are \textbf{simulation} results for a hard case: a dim truck in a lane at night. We assumed that 70\% of drivers obey the lights. Real breakdowns crash less often, so compare the two roads and not the raw count.
+\item \textbf{Real roads point the same way:} a system that warned drivers about stopped traffic on the I-35 highway in Texas cut the crash risk by 18 to 45\% in a small study.
+\item \textbf{Weakest case:} a motorbike hidden by a truck takes about 29 s to find. Crashes fall only from 125 to 71.
+\end{itemize}
+\begin{block}{Pilot target, measured by the posts' own radar}
+Red light within 5 s of a stop, and traffic at least 10 km/h slower 300 m before it. We will also compare crash and near-miss records before and after.
+\end{block}
+\src{Sources: RESULTS.md and SPEED.md in our repository. \href{https://workzonesafety.org/publication/innovative-end-of-queue-warning-system-reduces-crashes-up-to-45/}{Texas A\&M Transportation Institute, end-of-queue warning}.}
+\end{frame}
+
+\begin{frame}{5. Feasibility and adoption: who, cost and pilot}
+\begin{columns}[T]
+\begin{column}{0.51\textwidth}
+\small\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Parts (Rs.)} & \textbf{Radar post} & \textbf{Light post}\\
+\midrule
+24 GHz radar & 876 & --\\
+Controller with radio & 350 & 250\\
+Red and amber LED & 250 & 250\\
+White floodlight & 300 & --\\
+Solar panel & 700 & 350\\
+Battery & 1,100 & 350\\
+Charger, box, mount, wiring & 1,300 & 800\\
+\midrule
+\textbf{Total} & \textbf{about 4,900} & \textbf{2,000}\\
+\bottomrule
+\end{tabular}
+\begin{block}{One 500 m black spot, one direction}
+8 radar posts + 4 light posts = \textbf{about Rs.\ 47,000 in parts}
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\textbf{Who puts it up}
+\begin{itemize}\small
+\item NHAI and toll road companies on National Highways
+\item State PWDs on state and rural roads
+\end{itemize}\smallskip
+\textbf{Easy to add}
+\begin{itemize}\small
+\item Solar power, so no power cables
+\item Works without internet or a control room
+\item If a post breaks, the posts next to it notice
+\end{itemize}\smallskip
+\textbf{Pilot}
+\begin{itemize}\small
+\item One black spot, one direction, 3 months
+\item First month: posts only record, lights stay off
+\item Next two months: lights on, then compare speeds
+\end{itemize}
+\end{column}
+\end{columns}
+\src{Radar price from a \href{https://hubtronics.in/hlk-ld2451-24ghz-radar-module}{Hubtronics listing}. The other prices are our estimates. Poles, labour, approval and maintenance are extra.}
+\end{frame}
+
+\begin{frame}{6. Scalability: beyond one road, district or state}
+\begin{itemize}\small
+\item \textbf{The need is all over India.} The government has listed \textbf{13,795 black spots} on National Highways. Long-term repairs were done on 5,773 of them by December 2025.
+\item \textbf{RedRoad can protect a spot while it waits for repair.} The posts go up without rebuilding the road, and they can be moved later.
+\end{itemize}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Where} & \textbf{Cost of parts}\\
+\midrule
+One black spot, one direction & Rs.\ 47,000\\
+One black spot, both directions & Rs.\ 94,000\\
+100 black spots, both directions & Rs.\ 94 lakh\\
+All 13,795 black spots, both directions & about Rs.\ 130 crore\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}\small
+\item \textbf{Same post everywhere.} Each group works alone, so a new road needs more posts and not a new system.
+\item \textbf{Made for rural roads:} it needs no street lights, no power line and no mobile signal.
+\item \textbf{Longer roads:} add a post every 75 m. Exits need their own post.
+\end{itemize}
+\src{Sources: \href{https://pib.gov.in/PressReleasePage.aspx?PRID=2100384}{PIB, black spots on National Highways}. \href{https://swarajyamag.com/amp/story/infrastructure/long-term-rectification-works-completed-at-5773-accident-prone-black-spots-on-national-highways-centre}{Swarajya, December 2025}. Costs are our estimates, for parts only.}
+\end{frame}
+
+\begin{frame}{7. Team: who we are and what we did}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}p{2.6cm}>{\raggedright}p{5.2cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+ & \textbf{Aadithya Ram} & \textbf{Abhishek Bharati}\\
+\midrule
+\textbf{Role} & Idea and simulation & Hardware\\
+\textbf{Work so far} & The RedRoad idea, the 3D highway, the detection rules and the tests & The tabletop model, its parts list and wiring, now in progress\\
+\textbf{Skills} & JavaScript, 3D graphics, simulation and testing & ESP32, sensors, LED lighting and wiring\\
+\textbf{Offline round} & Runs the live simulation & Shows the hardware model\\
+\bottomrule
+\end{tabular}\par\bigskip
+Amrita Vishwa Vidyapeetham, Coimbatore
+\end{center}
+\end{frame}
+
+\begin{frame}{8. Roadmap: next steps and support needed}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}p{3.3cm}p{10.4cm}@{}}
+\toprule
+\textbf{Step} & \textbf{What we will do}\\
+\midrule
+\textbf{1. Offline round} & Show the tabletop hardware model next to the simulation\\
+\textbf{2. Real radar test} & Measure real vehicles from the roadside, starting with motorbikes\\
+\textbf{3. Fewer false alarms} & In our simulation, a false red light comes about once in 75 minutes in normal traffic. That is too often, so we must bring it down\\
+\textbf{4. Two real posts} & Build and test two solar posts on a campus road\\
+\textbf{5. Pilot} & One 500 m black spot for 3 months, with the target from slide 6\\
+\textbf{6. With cameras} & Share the measured speeds with existing speed camera systems\\
+\bottomrule
+\end{tabular}
+\end{center}
+\small\textbf{Support we need}
+\begin{itemize}\small
+\item A safe test road, and a black spot for the pilot
+\item Permission for red roadside lights and for the radar
+\item Advice from CoERS on lights that drivers understand and obey
+\item Money for 12 real posts: about Rs.\ 47,000 in parts, plus poles and labour
+\end{itemize}
+\end{frame}
+\end{document}
