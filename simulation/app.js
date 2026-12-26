@@ -121,24 +121,24 @@
      It presses the same buttons you can press. Each caption waits for the real event,
      so nothing here is animated by hand. The traffic is one fixed night (DEMO_SEED), chosen
      because it shows every feature. RESULTS.md has the averages over many nights. */
-  const DEMO_SEED = 211;
+  const DEMO_SEED = 494;
   let demo = null;
   const latest = w => w.incidents[w.incidents.length - 1], found = () => { const i = latest(A); return A.incidents.length > demo.n && i.red !== null; };
   // after: seconds to hold once `when` is true. max: move on anyway
+  // fast: play that step at this many times normal speed (the caption says so)
   const SCRIPT = [
     { text: 'A highway at night. Every post watches the road with a small radar.', go: () => { setWeather(0, 0); setNight(true); setView('sky'); } },
-    { after: 4, text: 'A truck breaks down. Its lights are very dim.', go: () => stop('truck', 'lane') },
+    { after: 3, text: 'A truck breaks down. Its lights are very dim.', go: () => stop('truck', 'lane') },
     { when: found, after: 0.2, max: 24, text: 'The radar saw it stop. The road turns red, and a white light shows the truck.' },
-    { after: 5, text: 'Drivers see red long before they can see the truck.', go: () => setView('driver') },
-    { after: 7, text: 'Same traffic, same truck. No RedRoad on the right.', go: () => { setView('split'); demo.b = B.stats.crashes; } },
-    { when: () => B.stats.crashes > demo.b + 1, after: 4, max: 24, text: 'Now a storm. A car breaks down.', go: () => { clearRoad(); setWeather(2, 0); setView('road'); stop('car', 'lane'); } },
-    { when: found, after: 0.2, max: 26, text: () => found() ? 'It works in a storm too.' : 'Not found this time.' },
-    { after: 5, text: 'In fog, drivers see the red post before the vehicle.', go: () => { setWeather(0, 1); setView('driver'); } },
-    { after: 8, text: 'If a post breaks, the posts next to it notice.', go: () => { setWeather(0, 0); setView('sky'); killPost(8); } },
-    { after: 5, fast: 2, text: 'Hardest case: a truck hides a stopping bike from the radar. (Double speed)', go: () => { killPost(8); clearRoad(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); } },
+    { after: 4, text: 'Drivers see red long before they can see the truck.', go: () => setView('driver') },
+    { after: 4, fast: 2, text: 'Same traffic, same truck. No RedRoad on the right. (Double speed)', go: () => { setView('split'); demo.b = B.stats.crashes; } },
+    { when: () => B.stats.crashes > demo.b + 1, after: 3, max: 24, fast: 2, text: 'Now a storm. A car breaks down. (Double speed)', go: () => { clearRoad(); setWeather(2, 0); setView('road'); stop('car', 'lane'); } },
+    { when: found, after: 0.2, max: 40, text: () => found() ? 'It works in a storm too.' : 'Not found this time.' },
+    { after: 3.5, text: 'In fog, drivers see the red post before the vehicle.', go: () => { setWeather(0, 1); setView('driver'); } },
+    { after: 4, fast: 4, text: 'Hardest case: a truck hides a stopping bike. (Sped up)', go: () => { setWeather(0, 0); setView('sky'); clearRoad(); both(w => w.breakdown({ where: 'hidden', kind: 'bike' })); } },
     { when: found, after: 0.3, max: 70, text: () => !found() ? 'Not found this time. RESULTS.md says how often that happens.' : latest(A).why === 'went missing' ? 'The next posts noticed it never arrived.' : 'The radar still saw it stop.' },
-    { after: 5, text: 'No camera. No app. The road itself warns you.' },
-    { after: 4, text: '', go: () => endDemo() }
+    { after: 3, text: 'No camera. No app. The road itself warns you.' },
+    { after: 3.5, text: '', go: () => { endDemo(); clearRoad(); } }
   ];
   function startDemo(s) { card(null); mode = 'demo'; demo = { t: 0, i: 0, at: 0, since: null, n: 0 }; document.body.classList.add('show'); seed = typeof s === 'number' ? s : DEMO_SEED; deadPost = null; $('kill').textContent = 'Break a post'; $('obey').value = 70; $('obey').oninput({ target: $('obey') }); setWeather(0, 0); setNight(true); setFlow(800); fresh(); $('play').blur(); }
   function endDemo() { mode = 'free'; demo = null; document.body.classList.remove('show'); $('caption').hidden = true; setView('sky'); }
