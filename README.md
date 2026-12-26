@@ -97,7 +97,7 @@ If a vehicle passes one post but never reaches the next ones, it must have stopp
 ### From radar to red light
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["Radar post<br/>reads speed<br/>and distance"] --> B{"Did the<br/>vehicle stop?"}
     B -- "Yes" --> R["Posts behind it<br/>turn RED"]
     B -- "Did not see" --> C{"Did it reach<br/>the next posts?"}
@@ -257,7 +257,7 @@ All 16 cases are in [RESULTS.md](simulation/RESULTS.md).
 
 **These nights are a hard case.** A dim truck stands in a lane at night with steady traffic, nobody puts out a warning triangle, and one crash often leads to more. Most real breakdowns do not end in a crash. Compare the two roads, and do not read the table as a forecast.
 
-**Real roads point the same way.** A system in Texas that warned drivers about stopped traffic ahead cut the crash risk by 18 to 45% in a small study. [[8]](#sources)
+**Real roads point the same way.** A system in Texas that warned drivers about stopped traffic ahead, together with rumble strips, cut crashes by up to 45% in an early evaluation. [[8]](#sources)
 
 ### Where it fails
 
@@ -344,6 +344,6 @@ three.js is included in `simulation/lib` under its MIT licence.
 6. Hubtronics, [HLK-LD2451 radar listing and price](https://hubtronics.in/hlk-ld2451-24ghz-radar-module)
 7. Press Information Bureau, [black spots on National Highways](https://pib.gov.in/PressReleasePage.aspx?PRID=2100384)
 8. Texas A&M Transportation Institute, [end-of-queue warning system](https://workzonesafety.org/publication/innovative-end-of-queue-warning-system-reduces-crashes-up-to-45/)
-9. University of Idaho, [brake reaction time, from the AASHTO road design guide](https://www.webpages.uidaho.edu/niatt_labmanual/Chapters/geometricdesign/professionalpractice/BrakeReactionTime.htm)
+9. Wikipedia, [stopping sight distance: why road design allows 2.5 seconds](https://en.wikipedia.org/wiki/Stopping_sight_distance)
 
 <p align="center">Made for the <a href="https://unstop.com/hackathons/road-safety-innovation-challenge-and-hackathon-2027-iit-madras-1849206">Road Safety Innovation Challenge and Hackathon 2027</a>, CoERS, IIT Madras</p>
