@@ -20,17 +20,23 @@
   const POSTS = Array.from({ length: 12 }, (_, i) => ({ id: i, x: FIRST_POST + i * GAP, radar: i >= 4 }));
   const LAST_RADAR = POSTS[POSTS.length - 1].x;
   const WARN_DISTANCE = 320;
+  const MISS_AMBER = 2, MISS_RED = 3;       // posts that must miss a vehicle before the lights turn amber, then red
 
   const KINDS = {
-    car:   { len: 4.3,  wid: 1.75, speed: [80, 9], accel: 1.9, share: 0.40, range: 90,  big: false },
-    bike:  { len: 2.1,  wid: 0.75, speed: [58, 8], accel: 2.0, share: 0.28, range: 45,  big: false },
-    truck: { len: 10.5, wid: 2.45, speed: [60, 6], accel: 0.9, share: 0.22, range: 100, big: true },
-    bus:   { len: 11.2, wid: 2.5,  speed: [68, 6], accel: 1.0, share: 0.10, range: 100, big: true }
+    car:   { len: 4.3,  wid: 1.75, speed: [90, 9], accel: 1.9, share: 0.40, range: 90,  big: false },
+    bike:  { len: 2.1,  wid: 0.75, speed: [64, 8], accel: 2.0, share: 0.28, range: 45,  big: false },
+    truck: { len: 10.5, wid: 2.45, speed: [66, 6], accel: 0.9, share: 0.22, range: 100, big: true },
+    bus:   { len: 11.2, wid: 2.5,  speed: [75, 6], accel: 1.0, share: 0.10, range: 100, big: true }
   };
   // Assumptions about weather. rain: 0 none, 1 rain (25 mm/h), 2 very heavy rain (100 mm/h)
   const RAIN_RANGE = [1, 0.96, 0.83];       // radar range left
   const RAIN_BRAKE = [7.2, 5.0, 4.2];       // hardest braking, m/s2
   const RAIN_SPEED = [1, 0.9, 0.78];        // how much drivers slow down by themselves
+
+  // Assumptions about drivers. They are the same with and without RedRoad.
+  // Reaction time is 1.2 to 2.6 s: road design allows 2.5 s, which covers about 90% of drivers.
+  const DODGE = 0.25;                       // share who steer round something at the last moment; the rest only brake
+  const WRECK_STAYS = 120;                  // seconds before a crashed vehicle is towed away
 
   function rng(seed) {                      // small repeatable random generator
     let a = seed >>> 0;
@@ -40,13 +46,13 @@
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // How far a driver can see an unlit stopped vehicle, moving tail lights, and a red post
+  // How far a driver can see a stopped vehicle (its very dim lights are drawn, but do not change this), moving tail lights, and a red post
   function sight(env) {
-    let dark = env.night ? 62 : 320, tail = 260, red = env.night ? 330 : 220;
-    if (env.rain === 1) { dark *= 0.82; tail *= 0.8; red *= 0.85; }
-    if (env.rain === 2) { dark *= 0.62; tail *= 0.5; red *= 0.6; }
-    if (env.fog) { dark = Math.min(dark, 34); tail = Math.min(tail, 75); red = Math.min(red, 125); }
-    return { dark, tail, red };
+    let dark = env.night ? 62 : 320, tail = 260, red = env.night ? 330 : 220, flood = env.night ? 160 : 320;   // flood: a stopped vehicle lit by a post's white light
+    if (env.rain === 1) { dark *= 0.82; tail *= 0.8; red *= 0.85; flood *= 0.85; }
+    if (env.rain === 2) { dark *= 0.62; tail *= 0.5; red *= 0.6; flood *= 0.6; }
+    if (env.fog) { dark = Math.min(dark, 34); tail = Math.min(tail, 75); red = Math.min(red, 125); flood = Math.min(flood, 75); }
+    return { dark, tail, red, flood };
   }
 
   /* ------------------------------------------------------------------ detector */
@@ -54,7 +60,7 @@
     constructor() {
       this.tracks = []; this.finished = []; this.hazards = []; this.nextId = 1; this.t = 0;
       this.alive = POSTS.map(() => true); this.silentSince = POSTS.map(() => null);
-      this.lights = POSTS.map(() => 'off'); this.log = []; this.quiet = [];
+      this.lights = POSTS.map(() => 'off'); this.log = []; this.quiet = []; this.flood = POSTS.map(() => false);
     }
     note(text, level, x) { this.log.push({ t: this.t, text, level, x }); if (this.log.length > 60) this.log.shift(); }
 
@@ -89,7 +95,8 @@
 
     feed(k, h, t) {
       const age = t - k.seen, w = age > 0.6 ? 0.8 : 0.45;
-      k.x = (k.x + k.v * age) * (1 - w) + h.x * w; k.v += (h.v - k.v) * 0.4; 
+      k.x = (k.x + k.v * age) * (1 - w) + h.x * w; k.v += (h.v - k.v) * 0.4; k.slowV += (h.v - k.slowV) * 0.1; k.brake = Math.max(0, (k.slowV - k.v) / 0.85);
+     
       const e = h.y - (k.y + k.vy * Math.min(age, 1.5)); k.y += k.vy * Math.min(age, 1.5) + e * (age > 0.6 ? 0.5 : 0.22); k.vy = clamp(k.vy * 0.97 + e * 0.06, -2.6, 2.6);   // sideways motion, for lane changes
       k.seen = t; k.hits++; k.top = Math.max(k.top, k.v); if (k.hits === 5 && k.orphan) this.reunite(k, t);
       if (k.hazard) { // we thought it was missing, but here it is
@@ -116,7 +123,7 @@
       // It must start from that exact spot and be followed for 10 m before the lights clear.
       const z = h.v < 8 && this.hazards.find(z => z.why === 'seen stopping' && Math.abs((z.px || z.x) - h.x) < 3.2 && Math.abs(z.y - h.y) < 2);
       if (z) { z.px = h.x; if (h.x > z.x + 10) { const k = z.track; k.hazard = null; k.x = h.x; k.y = h.y; k.v = h.v; k.seen = t; k.slow = 0; this.drop(z, 'is moving again'); } return; }
-      this.tracks.push({ id: this.nextId++, x: h.x, y: h.y, vy: 0, v: h.v, seen: t, born: t, bornX: h.x, bornY: h.y, hits: 1, top: h.v, hazard: null, gate: {}, orphan: h.x > POSTS[4].x + 52 || this.tracks.some(k => k.hits >= 5 && t - k.seen < 2 && Math.abs(k.x + k.v * (t - k.seen) - h.x) < 12 && Math.abs(k.y - h.y) < 2.6) });
+      this.tracks.push({ id: this.nextId++, x: h.x, y: h.y, vy: 0, v: h.v, seen: t, born: t, bornX: h.x, bornY: h.y, hits: 1, top: h.v, slowV: h.v, brake: 0, fromQueue: this.quiet.some(q => t < q.until && h.x > q.x - 250 && h.x < q.x + 150), hazard: null, gate: {}, orphan: h.x > POSTS[4].x + 52 || this.tracks.some(k => k.hits >= 5 && t - k.seen < 2 && Math.abs(k.x + k.v * (t - k.seen) - h.x) < 12 && Math.abs(k.y - h.y) < 2.6) });
     }
 
     merge(t) {
@@ -136,24 +143,31 @@
         if (k.hazard && k.hazard.level === 'red') return true;
         // Rule 1: it was slowing right down, then the radar lost it (radar cannot see a still object)
         if (k.v < 3.6 && age > 0.7 && k.x < LAST_RADAR + 90) { if (this.isQuiet(k)) return false; this.raise(k, 'red', 'seen stopping'); return true; }
+        // Rule 1b: it was braking hard when it left one radar's view, and is overdue in the next one
+        if (k.hits >= 10 && k.brake > 1.7 && k.v < 16 && !this.isQuiet(k)) {
+          const stop = k.v * k.v / (2 * k.brake), next = POSTS.find((p, i) => p.radar && this.alive[i] && p.x + (k.y > 7 ? 27 : 17) > k.x + 1);
+          const seenAt = next ? next.x + (k.y > 7 ? 27 : 17) : Infinity;
+          if (k.x + stop < seenAt + 6 && age > (seenAt - k.x) / Math.max(3, k.v * 0.7) + 0.8 && next) { k.x += stop; k.v = 0; this.raise(k, 'red', 'went missing', 'A vehicle braked hard and did not reach the next post'); return true; }
+        }
         // Rule 2: it passed one post but never reached the next ones
         const px = k.x + k.v * age; let missed = 0;
         POSTS.forEach((p, i) => { const mid = p.x + 38; if (p.radar && this.alive[i] && mid > k.x + 8 && mid < px - 14) missed++; });
-        if (missed >= 2 && !k.hazard) { // is there a track that started from nowhere and fits this vehicle? Then it is the same one
+        if (missed >= MISS_AMBER && !k.hazard) { // is there a track that started from nowhere and fits this vehicle? Then it is the same one
           const same = before.concat(this.finished).find(q => q !== k && q.orphan && q.hits >= 5 && q.born > k.seen - 2.6 && Math.abs(q.bornX - k.x - k.v * (q.born - k.seen)) < 7 + 6 * Math.max(0, q.born - k.seen) && Math.abs(q.bornY - k.y) < 4.2 && Math.abs(q.v - k.v) < 12);
           if (same) { same.orphan = false; return false; }
         }
-        if (missed >= 3) { this.raise(k, 'red', 'went missing'); return true; }
-        if (missed >= 2 && !k.hazard) this.raise(k, 'amber', 'went missing');
+        if (missed >= MISS_AMBER && k.fromQueue && !k.hazard) return false;   // it set off from a cleared queue and sped up, so its old speed says little about where it should be
+        if (missed >= MISS_RED) { this.raise(k, 'red', 'went missing'); return true; }
+        if (missed >= MISS_AMBER && !k.hazard) this.raise(k, 'amber', 'went missing');
         const keep = k.hazard || (px < LAST_RADAR + 120 && age < 25); if (!keep && k.orphan) this.finished.push(k); return keep;
       });
     }
 
-    raise(k, level, why) {
-      if (k.hazard) { if (k.hazard.level === 'amber' && level === 'red') { k.hazard.level = 'red'; k.hazard.why = why; k.hazard.redAt = this.t; this.note('A third post missed it too. Confirmed', 'red', k.x); } return; }
+    raise(k, level, why, text) {
+      if (k.hazard) { if (k.hazard.level === 'amber' && level === 'red') { k.hazard.level = 'red'; k.hazard.why = why; k.hazard.redAt = this.t; this.note(text || 'A third post missed it too. Confirmed', 'red', k.x); } return; }
       const z = { x: k.x, y: k.y, far: why === 'went missing' ? k.x + GAP : k.x, level, why, at: this.t, redAt: level === 'red' ? this.t : null, passed: 0, track: k };
       k.hazard = z; this.hazards.push(z);
-      this.note(why === 'seen stopping' ? 'Radar saw a vehicle stop on the road' : 'A vehicle passed one post but not the next two', level, k.x);
+      this.note(text || why === 'seen stopping' ? text || 'Radar saw a vehicle stop on the road' : 'A vehicle passed one post but not the next two', level, k.x);
     }
     drop(z, why) { const i = this.hazards.indexOf(z); if (i >= 0) { this.hazards.splice(i, 1); this.note(`The vehicle ${why}. Lights cleared`, 'ok', z.x); } }
 
@@ -163,10 +177,10 @@
       if (!this.hazards.length) return;
       this.quiet = this.hazards.map(z => ({ x: z.x, until: this.t + 15 }));
       // Start afresh around each spot: vehicles queued there are followed as new ones
-      this.tracks = this.tracks.filter(k => !this.hazards.some(z => k === z.track || Math.abs(k.x - z.x) < 90)); this.hazards = [];
+      this.tracks = this.tracks.filter(k => !this.hazards.some(z => k === z.track || (k.x > z.x - 250 && k.x < z.x + 90))); this.hazards = [];
       this.note('Breakdown crew cleared the road and pressed reset', 'ok', this.quiet[0].x);
     }
-    isQuiet(k) { return k.top < 6 && this.quiet.some(q => this.t < q.until && k.x > q.x - 90 && k.x < q.x + 60); } // only ones that were never fast
+    isQuiet(k) { return k.top < 6 && !(k.top > 2.5 && k.brake > 0.8) && this.quiet.some(q => this.t < q.until && k.x > q.x - 90 && k.x < q.x + 60); } // only ones that were never fast and are not braking again
 
     checkClear(t) {
       for (const z of [...this.hazards]) {
@@ -182,6 +196,12 @@
     }
 
     setLights() {
+      // The radar post nearest to a stopped or missing vehicle also shines a white light on the road there
+      this.flood = POSTS.map(() => false);
+      for (const z of this.hazards) for (const x of z.why === 'went missing' ? [z.x, z.far] : [z.x]) {
+        let b = -1; POSTS.forEach((p, i) => { if (p.radar && this.alive[i] && this.silentSince[i] === null && (b < 0 || Math.abs(p.x - x) < Math.abs(POSTS[b].x - x))) b = i; });
+        if (b >= 0) this.flood[b] = true;
+      }
       this.lights = POSTS.map((p, i) => {
         if (!this.alive[i] || this.silentSince[i] !== null) return 'dead';
         let s = 'off';
@@ -208,7 +228,7 @@
 
     make(kind, x, y, v) {
       const k = KINDS[kind], r = this.spawnRand, v0 = Math.max(9, (k.speed[0] + k.speed[1] * clamp(r.normal(), -2, 2)) / 3.6);
-      const c = { id: this.nextId++, kind, len: k.len, wid: k.wid, x, y, ty: y, v: v === undefined ? v0 : v, v0, a: 0, react: 0.9 + r() * 1.0, eyes: 0.8 + r() * 0.45, obeyDraw: r(), swerve: r(), look: r(), state: 'drive', known: new Map(), redSince: null, warned: 0, stoppedAt: null };
+      const c = { id: this.nextId++, kind, len: k.len, wid: k.wid, x, y, ty: y, v: v === undefined ? v0 : v, v0, a: 0, react: 1.2 + r() * 1.4, eyes: 0.8 + r() * 0.45, obeyDraw: r(), swerve: r(), look: r(), state: 'drive', known: new Map(), redSince: null, warned: 0, stoppedAt: null };
       this.vehicles.push(c); return c;
     }
 
@@ -248,7 +268,7 @@
           t.v0 = b.v0 = v; b.failX = 610; return false;
         }
         const lo = 545, hi = 790, y = ROAD.lanes[1];
-        const c = this.vehicles.filter(c => c.state === 'drive' && !c.user && c.kind === o.kind && c.x > lo && c.x < hi && (o.where !== 'fast' || Math.abs(c.y - y) < 1) && (o.where !== 'shoulder' || Math.abs(c.y - ROAD.lanes[0]) < 1)).sort((a, b) => Math.abs(a.x - 620) - Math.abs(b.x - 620))[0];
+        const c = this.vehicles.filter(c => c.state === 'drive' && !c.user && c.v > 8 && c.kind === o.kind && c.x > lo && c.x < hi && (o.where !== 'fast' || Math.abs(c.y - y) < 1) && (o.where !== 'shoulder' || Math.abs(c.y - ROAD.lanes[0]) < 1)).sort((a, b) => Math.abs(a.x - 620) - Math.abs(b.x - 620))[0];
         if (c) { this.fail(c, o.where); return false; }
         const ly = o.where === 'fast' ? ROAD.lanes[1] : ROAD.lanes[0];
         if (wait > 1 && this.room(450, ly, KINDS[o.kind].len)) { const n = this.make(o.kind, 450, ly, 15); n.failX = 600; n.failWhere = o.where; return false; }
@@ -263,7 +283,7 @@
     }
 
     drive(c, dt) {
-      const env = this.env, bmax = RAIN_BRAKE[env.rain] * (c.kind === 'bike' ? 0.88 : KINDS[c.kind].big ? 0.82 : 1), S = this.S;
+      const env = this.env, bmax = RAIN_BRAKE[env.rain] * (c.kind === 'bike' ? 0.88 : KINDS[c.kind].big ? 0.65 : 1), S = this.S;
       if (c.state === 'crashed') { c.v = Math.max(0, c.v - 9 * dt); c.x += c.v * dt; return; }
       if (c.failX && c.x > c.failX) { c.failX = null; this.fail(c, c.failWhere || 'lane'); }
       if (c.state === 'failing' || c.state === 'broken') {
@@ -278,12 +298,12 @@
       // Warning lights
       let red = false, amber = false; const L = this.lights;
       for (let i = 0; i < POSTS.length; i++) { const d = POSTS[i].x - c.x; if (d < -8 || d > S.red) continue; if (L[i] === 'red') red = true; else if (L[i] === 'amber') amber = true; }
-      if (red || amber) { if (c.redSince === null) c.redSince = this.t; } else if (c.redSince !== null && this.t - (c.lastWarn || 0) > 6) c.redSince = null;
+      if (red || amber) { if (c.redSince === null) c.redSince = this.t; } else if (c.redSince !== null && this.t - (c.lastWarn || 0) > 12) c.redSince = null;
       if (red || amber) { c.lastWarn = this.t; c.lastRed = red; }
       c.warned = c.redSince !== null && this.t - c.redSince > c.react && c.obeyDraw < this.obey ? (c.lastRed ? 2 : 1) : 0;
       let vt = c.v0 * RAIN_SPEED[env.rain] * (env.fog ? 0.75 : 1);
       if (c.warned === 2) vt = Math.min(vt, 40 / 3.6); else if (c.warned === 1) vt = Math.min(vt, 60 / 3.6);
-      const react = c.react * (c.warned ? 0.6 : 1);
+      const react = c.react * (c.redSince !== null && this.t - c.redSince > c.react ? 0.6 : 1);   // red lights make every driver more alert, even those who do not slow down
       // Vehicle ahead, if this driver has noticed it
       const ahead = y => { let b = null; for (const o of this.vehicles) if (o !== c && o.x > c.x && Math.min(Math.abs(o.y - y), Math.abs(o.ty - y)) < (o.wid + c.wid) / 2 + 0.35 && (!b || o.x - o.len < b.x - b.len)) if (this.notices(c, o, react)) b = o; return b; };
       let lead = ahead(c.ty);
@@ -299,19 +319,22 @@
       if (lead && Math.abs(c.y - c.ty) < 0.3 && lead.v < vt - 3) {
         const gap = lead.x - lead.len - c.x, need = (c.v - lead.v) * (c.v - lead.v) / (2 * Math.max(1, gap - 2)), other = Math.abs(c.ty - ROAD.lanes[0]) < 1 ? ROAD.lanes[1] : ROAD.lanes[0];
         const panic = need > bmax * 0.8;
-        if (gap < 130 && (!panic || c.swerve < 0.55)) {
+        if (gap < 130 && (!panic || c.swerve < DODGE)) {
           const ok = this.vehicles.every(o => { if (o === c || Math.min(Math.abs(o.y - other), Math.abs(o.ty - other)) > 2.2) return true; const back = c.x - c.len - o.x, front = o.x - o.len - c.x; return front > 0 ? front > 6 + Math.max(0, c.v - o.v) * 2.2 : back > 4 + Math.max(0, o.v - c.v) * 2.4 + o.v * 0.35; });
-          if (ok) { c.ty = other; c.fast = panic; }
+          if (ok) { // the driver looked first, so already knows about any lit vehicle in the new lane
+            c.ty = other; c.fast = panic; for (const o of this.vehicles) if (o.x > c.x && o.state === 'drive' && Math.abs(o.y - other) < 2.2 && o.x - c.x < this.S.tail) c.known.set(o.id, -99);
+          }
         }
       }
       c.v = Math.max(0, c.v + c.a * dt); c.x += c.v * dt; this.slide(c, dt, rate);
     }
     slide(c, dt, rate) { const d = c.ty - c.y, m = Math.min(Math.abs(d), rate * dt * (c.v > 0.3 ? 1 : 0)); c.y += Math.sign(d) * m; if (Math.abs(d) < 0.05) c.fast = false; }
+    floodlit(o) { return this.redroad && this.detector.flood.some((f, i) => f && Math.abs(POSTS[i].x - (o.x - o.len / 2)) < 42); }
     notices(c, o, react) {
-      const gap = o.x - o.len - c.x, lit = o.state === 'drive' || (o.state === 'failing' && o.v > 6);
+      const gap = o.x - o.len - c.x, lit = o.state === 'drive' || (o.state === 'failing' && o.v > 6) || (o.state === 'crashed' && o.id % 2 === 0);   // half of the wrecks still have a light on
       let s = c.known.get(o.id);
       const following = s !== undefined && gap < 100;   // it was right behind and saw the brake lights
-      if (!following && gap > (lit ? this.S.tail : this.S.dark * c.eyes)) return false;
+      if (!following && gap > (lit ? this.S.tail : (this.floodlit(o) ? this.S.flood : this.S.dark) * c.eyes)) return false;
       if (s === undefined) { c.known.set(o.id, this.t); return false; }
       return this.t - s >= react;
     }
@@ -352,7 +375,7 @@
       this.vehicles.sort((a, b) => b.x - a.x);
       for (const c of this.vehicles) this.drive(c, dt);
       this.collide();
-      this.vehicles = this.vehicles.filter(c => { if (c.x > ROAD.end && !c.user) { this.stats.passed++; return false; } return !(c.state === 'crashed' && !c.user && this.t - c.crashedAt > 14); });
+      this.vehicles = this.vehicles.filter(c => { if (c.x > ROAD.end && !c.user) { this.stats.passed++; return false; } return !(c.state === 'crashed' && !c.user && this.t - c.crashedAt > WRECK_STAYS); });
       if (this.redroad && this.t >= this.scanAt) { this.scanAt = this.t + 0.0999; this.detector.update(this.t, this.postOk, this.radarScan()); this.judge(); }
     }
 
