@@ -15,8 +15,8 @@ This repository has a live 3D simulation of the full system: the traffic, the we
 ## Try it
 
 1. Download the repository (green **Code** button, then **Download ZIP**) and unzip it.
-2. Open `simulation/index.html` in Chrome or Edge on a computer. There is nothing to install.
-3. Press **Play the demo**. It takes about 1 minute 50 seconds.
+2. On Windows, double-click **Start RedRoad.bat**. On other computers, open `simulation/index.html` in Chrome or Edge. There is nothing to install.
+3. Press **Play the demo**. It takes about 1 minute. Some parts are sped up, and the captions say when.
 
 | You can | How |
 |---|---|
